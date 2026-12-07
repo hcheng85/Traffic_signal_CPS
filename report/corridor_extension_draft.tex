@@ -1,51 +1,24 @@
-% Draft optional main-text section; integrate into final_report.tex before conclusion.
-% Sources: INVESTIGATION.md §§12–16 at 2a454fe; do not interpret diagrams as new results.
-\section{Extension: from one intersection to two}
+% Integrated from the prepared corridor draft at a6cc9fb.
+% Evidence: INVESTIGATION.md sections 12--16 and archived results through 2a454fe.
+\subsection{Brief extension: from one intersection to two}
 \label{sec:corridor_extension}
 
-\paragraph{What changes when the intersections are connected?}
-In the isolated intersection, a vehicle crossing the stop line leaves the modeled system. If another intersection lies downstream, crossing the first stop line instead transfers the vehicle into the connecting road. The vehicle remains in the network until it passes the second intersection. We therefore ask whether the same physical reasoning used for an isolated signal can explain the upstream switching decision in a connected system.
+Crossing the first stop line of a corridor transfers a vehicle into the connecting road. It leaves the modeled system only when it passes the downstream signal. We retain the same traffic equation and flux update. The two-intersection model has a conflicting side road and a side exit at each signal. The connecting road is 150\,m, or 10\,s of free-flow travel. Only upstream $J_1$ adapts. Downstream $J_2$ runs fixed 24\,s greens separated by the original 5\,s clearance.
 
-We retain the conservation law, the cell transmission model (CTM), and the signal timing constraints. The main road passes through two intersections, \(J_1\) and \(J_2\), with one conflicting side road at each. The connecting road \(A_2\) is 150 m long, so its free-flow travel time is \(T_c=10\) s. For a controlled extension, only \(J_1\) adapts; \(J_2\) follows a fixed program of 24 s green phases separated by the original 5 s clearance. If \(S\) and \(R\) are the sending and receiving capacities, the shared flux is
-\[
- F_{12}=g_{1,A}\min\{S(\rho_{A_1,\mathrm{last}}),
- R(\rho_{A_2,\mathrm{first}}),\mu\}.
-\]
-The same flux leaves the first road and enters the second; the internal transfer cancels from the total network vehicle balance. The network objective remains the integral of total vehicle occupancy, including external source queues.
+When the mainline at $J_1$ has green, the shared flux is the minimum of upstream sending, downstream receiving, and $\mu$. The same flux leaves the upstream link and enters the connecting link. It cancels from total network occupancy. Only earlier exits can improve the matched cost in \cref{eq:departures}.
 
-\paragraph{The downstream green window changes the optimal decision.}
-Consider two approaching vehicles and four vehicles waiting on the upstream side road. The first approaching mass reaches \(J_1\) in 3 s, so its earliest arrival at \(J_2\) is 13 s from now. If the downstream green has 24 s remaining, the vehicles can reach it in time; if only 6 s remain, they cannot. The independently computed 40 s deterministic CTM planner gives the following switch-minus-keep cost gaps (positive favors keeping):
-\begin{center}
-\begin{tabular}{lrrl}
-\toprule
-Downstream state & Remaining green (s) & Gap (veh-s) & Decision\\
-\midrule
-Green just started & 24 & $+21.36$ & Keep\\
-Green nearly over & 6 & $-4.00$ & Switch\\
-\bottomrule
-\end{tabular}
-\end{center}
-All upstream observations are identical. A deterministic policy that observes only \(J_1\) must choose the same action in the two cases, whereas the conditional CTM reference chooses opposite actions. This identifies a physical information limitation of the isolated controller, not necessarily a training failure.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{revision_corridor.pdf}
+\caption{Downstream service changes the value of an upstream release. (A) Traffic spends 10\,s in free flow between signals. Side-road traffic exits after its own service. (B) The same two approaching vehicles and four waiting vehicles give opposite 40\,s conditional CTM decisions when only the downstream clock changes. The earliest possible mainline arrival is at step 13. (C) In a separate state, the front reaches $J_1$ at step 2 and $J_2$ closes at step 13. Cumulative exits advance at the end of each one-second step. The CTM and four-second hold each discharge 0.56 vehicles through the closing green; the immediate switch misses the window.}
+\label{fig:corridor}
+\end{figure}
 
-The relevant new time scale is the remaining downstream green \(T_g\). The margin \(\chi=T_g-\tau-T_c\) indicates whether the leading edge of an unblocked approaching platoon can reach the current downstream green. For an initially empty connecting road and a saturated pulse of mass \(n\), the current window can serve at most \(\min(n,\mu\max(\chi,0))\) from that pulse, provided the upstream release occurs in time. This is a service-opportunity estimate, not a universal switching rule: opposing demand, later windows and congestion also affect the decision.
+With a 3\,s approach to $J_1$, the earliest arrival at $J_2$ is 13\,s from the decision. A green with 24\,s left can serve this traffic. One with 6\,s left cannot. The conditional CTM gap changes from $+21.36$ to $-4.00$ vehicle-seconds, with identical upstream observations and the same 40\,s horizon (\cref{fig:corridor}B). The margin $T_g-\tau-T_c$ compares remaining downstream green $T_g$ with the total travel time. An initially empty, unblocked connecting link can serve at most $\min\{n,\mu(T_g-\tau-T_c)^+\}$ from a saturated $n$-vehicle pulse in that green if the release is timely. Opposing demand, later windows and existing downstream traffic still affect the decision.
 
-\paragraph{Why partial service can be optimal.}
-Suppose \(T_g=13\) s and the upstream front arrives in 2 s. Only the first 0.56 vehicles released at step 2 can exit during the current downstream green. The continuum CTM represents vehicle mass, so fractional vehicle counts are meaningful. In this example, the optimal upstream policy keeps green for 3 s and then switches. A fourth second releases another 0.56 vehicles into the connecting road, but they arrive too late to exploit the current green. It also delays four side-road vehicles by 1 s.
+\paragraph{Why partial release matters.}
+With 13\,s left at $J_2$ and a 2\,s front delay at $J_1$, only the first 0.56 vehicles released from $J_1$ at step 2 can depart at step 12. The continuum model measures vehicle mass. The best CTM continuation switches at 3\,s and costs 113.20 vehicle-seconds. A frozen learned policy switching immediately misses that mass and costs 116.32. Another switches at 4\,s and releases 1.12 vehicles instead of 0.56, yet its extra packet arrives too late for the closing green. Four side-road vehicles wait one extra second, raising the cost to 117.20. An independent delay-queue calculation reproduces all 72 action gaps in the tested dry, unblocked panel, including nonuniform arrivals and admissible initial connecting-road traffic.
 
-\begin{center}
-\begin{tabular}{lrrr}
-\toprule
-Initial strategy & Switch time (s) & Early mainline exits & Cost (veh-s)\\
-\midrule
-Switch immediately (RL example) & 0 & 0 & 116.32\\
-Partial service (CTM optimum) & 3 & 0.56 & 113.20\\
-Hold one second too long (RL example) & 4 & 0.56 & 117.20\\
-\bottomrule
-\end{tabular}
-\end{center}
-The two keep-first histories achieve the same current-window downstream exits, but the additional waiting imposed by the later switch costs \(4\times1=4\) vehicle-seconds in these numerical continuations. This demonstrates how transport and downstream service create a new optimal partial-release mechanism. An independently evaluated delay-queue reduction reproduces all 72 action gaps on a new dry, unblocked test panel with prescribed \(J_2\), including nonuniform incoming sequences and existing traffic on the connecting road. This agreement is restricted to the tested regime.
-
-\paragraph{What does the learned policy recover?}
-We provide reward-trained controllers with downstream information, including derived estimates of usable service. Across three matched training seeds and 36 held-out 600 s traffic streams, the derived inputs reduce mean cost by 430 vehicle-seconds (about 3.7\%, averaged across two reward conditions) compared with raw augmented inputs. The derived inputs also use additional spatial information about the connecting road; the comparison is not a pure reparameterization of identical observations. Removing an action-independent downstream occupancy contribution from the reward shows no clear independent benefit. The physics-based arrival-curve baseline remains better on the full held-out panel. More importantly, reward-trained policies rarely reproduce the correct timing reversals and partial-service histories, even though supervised imitation with the same architecture can represent them much more reliably. The early and late RL trajectories in the table illustrate this distinction.
-
-The extension thus reinforces the central conclusion of the isolated-intersection study: good average control performance is not sufficient evidence that a network has learned the underlying physical decision mechanism. Independent physical analysis identifies the information needed for coordination and reveals how the learned policy departs from it. Jointly adaptive downstream control and general congested-network theory are left to future work.
+\paragraph{What learning recovered.}
+Derived inputs use extra connecting-road density information to estimate usable service. They reduce mean 600\,s cost by 430 vehicle-seconds (3.7\%) versus raw augmented inputs, averaging both rewards across three seeds and 36 held-out streams. Removing the autonomous downstream side-road occupancy shows no clear benefit. Local ADB remains cheaper on the full panel. Dry timing reversals are seldom recovered. The exact partial release appears in one of 36 new policy replays with fixed $J_2$.
+\par\smallskip

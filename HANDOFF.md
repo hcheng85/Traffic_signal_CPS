@@ -1,5 +1,11 @@
 # Traffic Signal CPS handoff
 
+## Completed class-report revision
+
+- The editorial checkout started clean and fast-forwarded to a6cc9fb on class-report/final-revision. The revised 16-page report, its six regenerated vector figures, and the nine-slide outline are in report/. The main text ends on page 10. The corridor section fits within two pages of content.
+- Rechecked the saved evidence, all 14 isolated snapshot hashes, the instructor template and rubric, and every PDF page. The build is free of unresolved references, bibliography warnings and overfull boxes. See report/RESULTS.md for the exact build and figure sources.
+- This was an editorial-only revision. The archived class and research results remain intact. The next milestone is owner review of the report PDF and presentation notes.
+
 ## Completed fixed-J2 credit experiment
 
 - Fast-forwarded the clean research branch to cb6a62e. All 58 remote tests, the separate three-episode smoke, and all 14 isolated-snapshot hashes passed. All twelve authorized fits and independent diagnostics are complete.

@@ -1,75 +1,38 @@
-# Numerical results and provenance
+# Report evidence and build record
 
-The [final manuscript](final_report.tex) uses the simulation code and stored results at commit 78ee170. Its audit recomputed results from the saved rows and generated six vector figures from the completed experiments.
+[Final manuscript](final_report.pdf) · [LaTeX source](final_report.tex) · [Presentation outline](PRESENTATION_OUTLINE.md)
 
-## Build and verification
+The isolated evidence is archived on `class-project` at `14373cb`. The corridor results are archived through `2a454fe` on the research branch. The revision starts at `a6cc9fb` on `class-report/final-revision`. It reads and reaggregates existing data and uses the original bibliography. The revised report has 10 numbered pages through the conclusion, with references beginning on the last main-text page, and 16 pages total. The corridor section occupies parts of pages 8–9 (under two pages of content).
 
-From the repository root, in the project Python environment:
+## Course requirements checked
+
+The instructor's local copies of `CSCI_513_Final_Report_Template.pdf` and `CSCI_513_Final_Report_Rubric.pdf` were available and read. The report retains the requested abstract, Introduction, Background/Related Work, Solution Overview, Methods, Implementation, Experimental Results, Conclusion and References. The optional appendices carry proofs and supporting experiments. The rubric assigns 35 points each to technical rigor and results, 20 to context and novelty, and 10 to clarity. It asks authors to explain where formal reasoning applies and distinguish proof from empirical evidence. The available documents specify neither a report page limit nor a talk duration. The outline's nine-slide, roughly eight-minute structure is an editorial choice. Course files remain outside version control.
+
+## Sources for each main result
+
+| Report item | Archived evidence and check |
+| --- | --- |
+| Figure 1 and signal parameters | `outputs/final/experiment_config.json`, and the flux and automaton in `traffic_cps/core.py`. Figure 1 is conceptual geometry and a plot of the specified triangular flux. The road capacity and the separate outlet limit are distinguished. |
+| Figures 2 and 3 | The feedback diagram follows the interfaces in `core.py` and `rl.py`. The analytical service schedule is drawn at the stated illustrative values. Its times follow the two legal complete-service plans, with 5 s clearance and the minimum B green. |
+| Table 1 and finite-trace checks | `outputs/final/episode_metrics.csv`, `paired_bootstrap.json`, `baseline_validation.csv`, `experiment_config.json` and `stress_results.csv`. Pair by profile and seed. Rechecked 72 snapshot rows, means, differences, wins and paired intervals. The 12.9% and 3.1% are relative to their respective baseline means. |
+| Figure 4 and the opening count-preserving reversal | `outputs/investigation/final_diagnostics/{landscape,boundaries,metrics}.csv`. Rechecked the +8/−4 veh-s CTM pair, six observed crossovers, threshold errors, and same-plan error (1.98 mean, 4.00 maximum veh-s). Keep wins numerical ties. Full optimized CTM and the same rounded candidate plans are distinct references. |
+| Figure 5 and controller agreement | `landscape.csv` and `policy_actions.csv` in the same folder. Reproduce signed gaps on the sampled grid and the slice at four vehicles waiting. The color scale is shared and cells are displayed without interpolation. Rechecked 47/49 theory, 49/49 arrival-curve Bellman and ADB, 25/49 DQN, 46–49/49 full-input and 30–33/49 stopped-view students. The fresh visited set has 31/32 candidate agreement and 8/9 after stratification. These sets are diagnostic, with their own denominators. |
+| Figure 6, frozen values and continuation | `value_gaps.csv`, `paired_returns.csv` and `deterministic_continuation.csv` in the same folder. The figure uses the saved wave state `wave_5102_53`, finite discounted horizons of 40 and 180 s, and matched futures. The deterministic branch comparison holds the arrival forecast fixed. The network gap conversion changes units and sign, not the training objective. |
+| Figure 7 and concise corridor extension | `outputs/investigation/research_physics_credit/diagnostics/{states,continuations,traces,heldout,factorial_contrasts,mechanism_pairs}.csv` and `outputs/investigation/research_partial_service/theory/release_cases.csv`. Matched timing anchors give +21.36/−4.00 veh-s; the separate closing example gives the 0/3/4 s traces and associated costs. The same current-window mass exits in both keep histories. The 72-state validation concerns dry fixed-J2 free-flow cases. The derived-input gain is the mean contrast over the two rewards, not a pure representation change on identical observations. |
+| Appendices | Original seed evidence is in `outputs/investigation/seed_study/`, count-only studies in `bellman/`, spatial and regime studies in `spatial_value/`, `arrival_rule/` and `regime/`, and boundary checks in `section9_evidence/`. The inlet section uses `final_diagnostics/{inlet_audit,inlet_trajectories}.csv`. The archived appendix figures were reused. |
+
+The occupancy cost includes road travel and vehicles waiting upstream. It is not pure stopped delay. Comparisons across lengths subtract the matched permanent-green cost before dividing by mean arrivals. The original reference test suite recorded 36 passes. The later corridor suite recorded 58 passes. These are historical, and no test simulations, evaluation rollouts or training jobs were started for this revision.
+
+## Editorial reproduction
+
+From the repository root in the project Python environment with NumPy, pandas and Matplotlib installed:
 
 ```sh
-python -m pytest -q
 awk '$2 ~ /^outputs\/final\//' SHA256SUMS.txt | shasum -a 256 -c
-python report/make_figures.py
+python report/make_revision_figures.py
 cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build final_report.tex
+cp build/final_report.pdf final_report.pdf
 ```
 
-The generated PDF is `report/build/final_report.pdf`. [The report PDF in the source directory](final_report.pdf) is the reviewed build. The figure script reads the stored results and writes to `report/figures/`. The architecture and signal automaton are drawn in LaTeX.
-
-To repeat the historical checkpoint evaluation, create a fresh output directory and load the committed policy:
-
-```sh
-repro_dir=$(mktemp -d outputs/reproduced.XXXXXX)
-cp outputs/final/dqn.pt "$repro_dir/dqn.pt"
-python run_experiments.py --no-train --eval-seeds 12 --horizon 300 --output "$repro_dir"
-python scripts/paired_bootstrap.py --metrics "$repro_dir/episode_metrics.csv" \
-  --output "$repro_dir/paired_bootstrap.json"
-```
-
-The follow-up scripts can write into `outputs/investigation/`. Run them in a disposable checkout of 78ee170 if new numerical results are needed. The historical command list and dependencies are in the [project README](../README.md).
-
-## Aggregation
-
-- The reference case key is `(profile, seed)` with two profiles per seed. Pair policies by this key before subtracting their costs. The regime case key is `(n_cells, burst, level, all_red, seed)`. Match the no-conflict reference and competing policies within each case.
-- Vehicle-time is the pre-step occupancy integral over the evaluation window. Signal delay per arrival is the mean difference from the matched no-conflict vehicle-time divided by the mean number of arrivals. The stopped-to-full saving divides the mean paired cost difference by mean arrivals, and the corresponding percentage uses the stopped policy's mean signal delay as denominator.
-- The snapshot interval resamples 24 individual cases. The follow-up paired intervals for variable and wave traffic resample the 12 seed blocks, preserving both profiles. The DQN recipe intervals resample training seeds and test-seed blocks to estimate recipe means. The regime intervals are pointwise across 12 seeds per regime and hold normalization denominators fixed.
-- For the two imitation inputs, average across three initializations within each held-out case before forming paired differences. Agreement in `dagger.csv` is evaluated during the student-driven training rollout before refitting at that round. Held-out costs come from the checkpoint after round five.
-
-## Figure and table sources
-
-| Report result | Inputs and calculation |
-| --- | --- |
-| Table 1 and overload checks in section 6.6 | `outputs/final/episode_metrics.csv` has 72 rows and gives policy means, sample SDs, switches, monitor results and residuals. `outputs/final/paired_bootstrap.json` gives paired percentiles and wins. The selected timings and seeds are in `experiment_config.json` and `baseline_validation.csv` in the same directory. `stress_results.csv` gives the source-queue maxima and margins. |
-| Fig. 3 and recipe results in section 6.2 | `outputs/investigation/seed_study/episodes.csv` and `summary.json`. Average each training seed over 24 cases after subtracting the same-case MP cost. The field `ci95_fresh_run` contains the hierarchical interval for the recipe mean. |
-| Fig. 4 and reduced switch boundary in section 6.3 | `outputs/investigation/bellman/delta_original.csv`, `delta_exact.csv` and `horizon_boundary.csv`. Subtract the maps and compare strict-negative entries cell by cell. The blank 60 s / two-vehicle red entry in the boundary scan means no strictly preferred switch on that green-queue grid. |
-| Table 2 and planner behavior in section 6.3 | Combine `outputs/investigation/spatial_value/episodes.csv` and `outputs/investigation/arrival_rule/episodes.csv`, then pivot by length and case. They supply reference policies, ADB and `Unsignalized` runs with arrival counts. `arrival_rule/summary.json` records the paired comparisons. `spatial_value/agreement.csv` supplies the 4,749 MP-visited states and their actions. |
-| Fig. 5 and analytical threshold in section 6.4 | `outputs/investigation/platoon_rule/case_G.csv` and `case_R.csv`. Set each boundary to the minimum tested `tau` with `switch_full` true for a given length, demand pair and vehicle counts. The continuous strict inequality predicts the first integer strictly larger than the threshold. The 5 × 5 DQN diagnostic uses `upstream` and `downstream` in `outputs/final/04_rl_spatial_projection.npz`. |
-| Fig. 6 and ADB agreement in section 6.4 | `outputs/investigation/arrival_rule/platoon_states.csv` provides the 2,400 pairs of first-action values and binary actions. Its `agreement.csv` gives the 4,749 MP-visited comparisons. `summary.json` supplies the delay per arrival at three lengths and the fraction recovered by each one-sided view. |
-| Fig. 7 and Table 3 | `outputs/investigation/regime/{episodes,tuning,summary}.csv`. The raw table has 42 regimes × 12 seeds × eight entries including the no-conflict reference. Validation has 42 × six seeds × ten margins. The plot uses the paired 10,000-resample seed bootstrap from the raw costs for its seconds-per-arrival bars, with seed 513 as in `scripts/regime_sweep.py`. The percentage intervals are in the summary. The 94% median retention is the ratio of the two absolute savings per arrival. |
-| Fig. 8 and Table 4 | `outputs/investigation/distill/{episodes.csv,dagger.csv,summary.json}` provides 144 held-out rows and 30 training agreement rows. Use the 150 m no-conflict cost and arrival counts for signal delay per arrival. Reference DQN and planner values come from the spatial and seed studies. `spatial_value/dqn_vs_planner.json` compares the seed-averaged DQN recipes with the planners. |
-| Table 5 | The proofs follow the updates in `traffic_cps/core.py`, and the monitors are in `traffic_cps/evaluation.py`. The 72-case timing and arrival-stream audit is recorded in `INVESTIGATION.md` section 1. |
-
-## Checks from 4 December 2026
-
-- The 32 repository tests passed and all 14 snapshot checksums matched.
-- Reaggregation confirmed the snapshot means (4,786.23 DQN, 4,939.37 MP, 5,496.40 fixed-time vehicle-s) and wins (16/24 against MP, 20/24 against fixed-time). The historical checkpoint replay in `CHANGELOG.md` matched all 72 rows.
-- The reduced grid retains all coarse-grid action signs and changes values by up to 33.52 vehicle-s. The 600 m, no-background crossover agrees with the strict integer prediction in 21/24 cases. Across all 80 observed boundaries, 78 are within one second.
-- The 42 regime summaries agree with paired raw rows. Four validation selections use margin 0. The L = 5 full-state saving is 2.26–4.59 s per arrival, and the absolute benefit persists at the highest tested demand.
-- Final imitation costs favor full inputs by 221.46 vehicle-s per case. The 98.5% and 91.9% agreement rates refer to training rollouts before the fifth refit.
-
-## Physical boundary and Bellman-to-DQN appendix
-
-[Investigation section 9](../INVESTIGATION.md#9-connecting-the-pde-boundary-fluxes-optimal-switching-and-learned-values) describes the controlled study and its two commands. In the new matched-study directory, red_shock.csv and green_release.csv contain the boundary test results. action_values.csv supplies the first-action costs across meshes and models, and dqn_actions.csv supplies the agreement and CTM regret. The appendix embeds a copy of the study's physical_chain.pdf. The paired RL results are in outputs/physical_chain/learning/held_out.csv alongside the six checkpoints and reward logs.
-
-## Final theory, CTM and learned-policy diagnostics
-
-[Investigation §11](../INVESTIGATION.md#11-final-comparison-of-physical-theory-optimal-ctm-actions-and-learned-values) gives panel design, verification, findings and reproducibility commands. [Final diagnostic outputs](../outputs/investigation/final_diagnostics/) provide:
-
-- `landscape.csv` and `policy_actions.csv` for matched states and raw action gaps, including the visited-sample selection flags.
-- `boundaries.csv` and `metrics.csv` for the crossover and class-balanced comparisons.
-- `paired_returns.csv` and `value_gaps.csv` for common-arrival evaluations and paired confidence intervals.
-- `deterministic_continuation.csv` for frozen and optimized first-action costs under the same deterministic forecast.
-- `inlet_audit.csv` and `inlet_trajectories.csv` for the independent discharge replay and the known-cap point-queue comparison.
-- `run.json` for settings and checkpoint hashes.
-
-The manuscript copies `landscape.pdf` to `figures/final_landscape.pdf` and includes `inlet_departures.pdf` in its appendix. These were generated by the remote diagnostics scripts. The [Section 9 evidence archive](../outputs/investigation/section9_evidence/) preserves the earlier compact results under version control. Neither reproduction requires training.
+The script rechecks numerical claims from the saved rows and writes the six vector `revision_*.pdf` figures. The architecture diagram is drawn in LaTeX. All 14 archived snapshot hashes matched. The checked-in PDF is the reviewed build. All pages were rasterized for a page-by-page layout check, with targeted inspection of the seven main figures; the final LaTeX log has no unresolved references, bibliography warnings or overfull boxes.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 — Revise the CSCI 513 report for a new reader
+
+- Rebuilt the main narrative around a matched-count switching reversal, with the physical setup, conservation, clearance, independent CTM validation and learned-policy interpretation introduced in that order. Moved formal proofs and secondary investigations to appendices.
+- Integrated the concise fixed-downstream corridor extension with an annotated release and departure comparison. Rechecked the original numerical evidence, regenerated six vector figures, and compiled and visually inspected the 16-page PDF.
+- Verified the available course template and rubric and prepared a nine-slide outline with figure references and speaking notes. This editorial milestone is confined to class-report/final-revision.
+
 ## 2026-12-07 — Verify the bounded fixed-J2 physics and credit experiment
 
 - Verified the existing training runner with 58 remote tests, a three-episode smoke, and 14 isolated-snapshot hashes. Ran the four matched conditions at each of the three prespecified seeds.
