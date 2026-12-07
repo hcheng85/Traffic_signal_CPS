@@ -1,5 +1,10 @@
 # Instructions for the local coding/research agent
 
+## Active branch-specific instructions — research extension (2026-12-06)
+
+Work only on research/physics-guided-network-control. The original class project is preserved on class-project at 14373cb, and main retains the pre-split history through ec0d0a3. Do not push extension work to either. Read the new leading section of ROADMAP.md; it supersedes all older active-task statements below. The physics-guided factorial is complete and has mixed/negative performance outcomes. The next bounded implementation is Q1–Q3 (physical service-window representation, information audit, and matched corridor imitation), with optional analytical credit-assignment derivation in Q4. Stop for owner review before new reward-based training, adaptive J2, or larger geometry. Use independent physical predictions and CTM controls, prespecified held-out groups, matched training protocols and archived data. Preserve the original class manuscript and outputs; report all seeds and negative results. Maintain HANDOFF.md and the investigation record throughout. No fitted surrogates, no performance-only tuning campaign, no destructive git operations. Use the designated remote resource for simulations.
+
+
 ## Current active task — physics-guided learning after 5d77574
 
 The bounded 2x2 observation/reward factorial with J1 learning and J2 fixed is complete. See ROADMAP.md and INVESTIGATION.md §14 for the remote tests, all three seeds, matched held-out evaluation, phase and supply counterfactuals, partial-service replays, and archived checkpoints. Timing score sensitivity improved under joint augmentation and network reward, but correct action reversals were rare and the local/local control had lower average network cost. The next milestone is owner review. Preserve the class manuscript, original snapshots and existing two-intersection scope.
