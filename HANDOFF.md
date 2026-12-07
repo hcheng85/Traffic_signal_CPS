@@ -3,8 +3,9 @@
 ## Branch separation and next milestone — 2026-12-06
 
 - The completed class project is archived on branch class-project at 14373cb. Research extension branch research/physics-guided-network-control was created from ec0d0a3; main is unchanged.
-- The new leading ROADMAP.md section defines Q1–Q7. Next task: Q1–Q3 only (partial-service theory and derived features, residual observation audit, bounded local/augmented/derived-feature imitation comparison), plus optional analytical conservation/credit derivation. Stop for owner review before further RL training or adaptive downstream control.
-- Prior 12 fits and 53-test remote verification are preserved; no new computations were performed during this branch/documentation update. Read the latest branch instructions, verify local status and preserve uncommitted work before switching. All future research outputs and commits belong to the research branch.
+- The new leading ROADMAP.md section defines Q1–Q7. The first study covers Q1–Q3 (partial-service theory and derived features, residual observation audit, bounded local/augmented/derived-feature imitation comparison) and an analytical conservation/credit derivation. Stop for owner review before further RL training or adaptive downstream control.
+- The working tree was clean at the switch to the research branch at c2e8d10. The independent 72-state theory–CTM comparison, matched nine-model supervised experiment and analytical/numerical credit check are complete. All 56 remote tests and 14 archived hashes passed. No runs remain active.
+- Retrieve exact commands and limitations from INVESTIGATION.md §15 and data from outputs/investigation/research_partial_service/. Derived inputs improved on the raw features in dry reversal recovery and learned partial continuation. Two same-input CTM reversals persist under downstream congestion. Ordinary visited/closed-loop comparisons remain mixed. Next step is owner review. Keep research changes on this branch.
 
 
 ## Physics-guided learning follow-up

@@ -1,0 +1,94 @@
+{
+  "horizon": 40,
+  "teacher_grid": 1,
+  "teacher_gamma": 1,
+  "teacher_terminal_cost": 0,
+  "epochs": 120,
+  "batch": 64,
+  "training_states": 560,
+  "strict_training": 537,
+  "feature_names": [
+    "window_starts_in",
+    "window_closes_in",
+    "next_window_opens_in",
+    "first_overlap_slack",
+    "existing_head_queue",
+    "existing_by_close",
+    "can_release_1s",
+    "first_window_overlap_1s",
+    "next_window_overlap_1s",
+    "can_release_4s",
+    "first_window_overlap_4s",
+    "next_window_overlap_4s",
+    "can_release_8s",
+    "first_window_overlap_8s",
+    "next_window_overlap_8s",
+    "can_release_12s",
+    "first_window_overlap_12s",
+    "next_window_overlap_12s"
+  ],
+  "seeds": [
+    513,
+    514,
+    515
+  ],
+  "models": {
+    "513": {
+      "local": {
+        "initial": "6e47308eb1fcfccbea4989ac7fb5f6f9d230cae2fa8810e6ece95aaf0104b14c",
+        "file": "d2c90b367c2d5f2287dc19a11f561eb69522424d9693ebb15cd7e3e881722fc7"
+      },
+      "augmented": {
+        "initial": "6e47308eb1fcfccbea4989ac7fb5f6f9d230cae2fa8810e6ece95aaf0104b14c",
+        "file": "568263c627e00c3a31ab4fb7fce5ce2ce7889d3dfc29d8408a6d7ca5ad6a856d"
+      },
+      "derived": {
+        "initial": "6e47308eb1fcfccbea4989ac7fb5f6f9d230cae2fa8810e6ece95aaf0104b14c",
+        "file": "5ff39ec1ea4acdfce7c5bf93cdd2b5b0dba1b51a6b456386e9720ee9a55d12c8"
+      }
+    },
+    "514": {
+      "local": {
+        "initial": "2e89d24de979b02cffe62089f8b82e6b9dcc8fdc786292c9e03e42da62565e12",
+        "file": "cb5abde90f0afe6ece9299458ee312a5878de712594bc8a1515dde48d9eb4630"
+      },
+      "augmented": {
+        "initial": "2e89d24de979b02cffe62089f8b82e6b9dcc8fdc786292c9e03e42da62565e12",
+        "file": "778dfd1045ebcdc0d3282ebd406b17f2b2f262e703bc54b34b11f1acf3adffdc"
+      },
+      "derived": {
+        "initial": "2e89d24de979b02cffe62089f8b82e6b9dcc8fdc786292c9e03e42da62565e12",
+        "file": "d37473244ddc80249e3e2f9aecd7a250d46613645b58a474221d200d758798f1"
+      }
+    },
+    "515": {
+      "local": {
+        "initial": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+        "file": "01dbfc8eff926bd81101578d20edf8ee07b2efcf17afbd6804fd14a5c2dc1106"
+      },
+      "augmented": {
+        "initial": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+        "file": "0e37876a533d824ac7cbad2d098aa08d5330e52c53dd0cfcc89aac01587d42dc"
+      },
+      "derived": {
+        "initial": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+        "file": "195eb8aefd16a515dd078065ffea7e54e0bc4b110c35d9bd9c07216e65c5efc6"
+      }
+    }
+  },
+  "frozen_hashes": {
+    "outputs/investigation/network_learning/runs/513/local_local.pt": "89e461e3246a468e4cd003760a7c307d89067f5b1c72f976a1fe3bc5d7e3ad6e",
+    "outputs/investigation/network_learning/runs/513/both_global.pt": "092390174b194916a0f32f2304f0aece598e431765eadf7f61afc28427113a52",
+    "outputs/investigation/network_learning/runs/514/local_local.pt": "b425ff129eef9f96dadf0ca4d2604145cf632a173100f03f9ba04238a18589c2",
+    "outputs/investigation/network_learning/runs/514/both_global.pt": "71ecf1ca01f2dc1569f1234c644ac80938853c95ec839e9b9401f6d607e4ff01",
+    "outputs/investigation/network_learning/runs/515/local_local.pt": "890854add86ef4f065d6a12f86399d22b54bf1e032ab1f44be07a4cacd8411ef",
+    "outputs/investigation/network_learning/runs/515/both_global.pt": "a38dd56833b3988db7ad413833643907e949c6a8b590f60bd3cadba4a5c66c02",
+    "outputs/final/dqn.pt": "ae3349f29a6552367791da3bdb68a5bc1626a7a159637ad6853b160f0ad280b0",
+    "outputs/investigation/seed_study/ckpt/no_rate_obs_s513.pt": "20afb328e95caa11874d9175b47cebce5e1bb41829c46c49015304cc904feb1f",
+    "outputs/investigation/seed_study/ckpt/no_rate_obs_s514.pt": "4ca15eb8c3e770c25736ff38dd3e45b19e8243d556f0dbc2f661c3f2d69808ac",
+    "outputs/investigation/seed_study/ckpt/no_rate_obs_s515.pt": "bda93da08383fab9acd8aaf2ce612a59d7ad8cb847325ae79f2e38097f96494a"
+  },
+  "python": "3.8.10",
+  "numpy": "1.24.4",
+  "torch": "2.4.1+cpu"
+}

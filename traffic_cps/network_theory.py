@@ -73,15 +73,19 @@ def two_plan_gap(a, b, tau, travel, downstream_age, horizon=40., *,
     return dict(gap=main+side, local=local, mainline=main, side=side)
 
 
-def queue_costs(a_arrivals, b, served1, served2, travel_steps, mu=.56):
+def queue_costs(a_arrivals, b, served1, served2, travel_steps, mu=.56, *,
+                downstream_arrivals=None, return_flows=False):
     """Discrete free-flow delay/point-queue model on the same clock as CTM.
 
     a_arrivals: known initial free-flow mass arrivals at J1 for each step.
     b: initially service-ready opposing mass. No exogenous arrivals, A2/B2
-    initially empty. Internal transfer enters J2 queue after travel_steps.
+    initially empty by default. An optional sequence supplies A2's initial
+    mass in stop-line arrival order, including ready mass at index zero.
+    Internal transfer enters J2 queue after travel_steps. B2 is empty.
     served1/2: arrays (schedules,H) with 0=A, 1=B, -1=clearance.
     All queues have unlimited storage; no spillback or fitted correction.
-    Returns total and local pre-step vehicle-time for each schedule.
+    Returns total and local pre-step vehicle-time for each schedule, plus
+    (internal transfer, mainline exits, side exits) if requested.
     """
     s1, s2 = np.asarray(served1), np.asarray(served2)
     if s1.ndim != 2 or s1.shape != s2.shape or travel_steps < 1:
@@ -90,14 +94,21 @@ def queue_costs(a_arrivals, b, served1, served2, travel_steps, mu=.56):
     arrivals = np.asarray(a_arrivals,float)
     if arrivals.shape != (h,) or np.any(arrivals < 0) or b < 0 or mu <= 0:
         raise ValueError("invalid arrivals or service")
-    total = float(arrivals.sum()+b)
+    local_total = float(arrivals.sum()+b)
+    existing = np.zeros(h) if downstream_arrivals is None else np.asarray(downstream_arrivals, float)
+    if existing.shape != (h,) or np.any(existing < 0):
+        raise ValueError("invalid downstream arrivals")
+    total = local_total + float(existing.sum())
     qa = np.zeros(n); qb = np.full(n,float(b)); q2 = np.zeros(n)
     transfers = np.zeros((n,h)); exits = np.zeros(n); internal = np.zeros(n); sides = np.zeros(n)
     global_cost = np.zeros(n); local_cost = np.zeros(n)
+    if return_flows:
+        main_flow, side_flow = np.zeros_like(transfers), np.zeros_like(transfers)
     for t in range(h):
         global_cost += total-exits
-        local_cost += total-internal-sides
+        local_cost += local_total-internal-sides
         qa += arrivals[t]
+        q2 += existing[t]
         if t >= travel_steps:
             q2 += transfers[:,t-travel_steps]
         da = np.minimum(qa,mu)*(s1[:,t]==0)
@@ -105,5 +116,9 @@ def queue_costs(a_arrivals, b, served1, served2, travel_steps, mu=.56):
         d2 = np.minimum(q2,mu)*(s2[:,t]==0)
         qa -= da; qb -= db; q2 -= d2
         transfers[:,t] = da
+        if return_flows:
+            main_flow[:,t], side_flow[:,t] = d2, db
         internal += da; sides += db; exits += db+d2
+    if return_flows:
+        return global_cost, local_cost, (transfers, main_flow, side_flow)
     return global_cost,local_cost

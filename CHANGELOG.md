@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 — Partial service and matched corridor imitation
+
+- Added clock-aligned partial release of arbitrary free-flow arrivals, including admissible initial traffic on A2, and verified duration-specific and optimized costs against CTM on 72 new states.
+- Added causal service-window inputs, residual observation-alias diagnostics, and a three-seed, three-input conditional planner imitation study. Archived all phases, matched reversals, closed-loop rows, supervised checkpoints, release histories and figures under outputs/investigation/research_partial_service/.
+- Verified the discounted terminal-mass identity and action-independent B2 subtraction. Passed 56 tests and preserved all 14 historical snapshot hashes. Research changes are confined to research/physics-guided-network-control.
+
 ## 2026-12-06 — Verify the physics-guided learning factorial
 
 - Verified frozen checkpoint provenance and repaired the original rate-aware checkpoint adapter for historical metadata. Added phase-encoding, internal-transfer cost, optimizer-update and paired-stream checks.

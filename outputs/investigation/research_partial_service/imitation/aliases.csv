@@ -1,0 +1,10 @@
+mode,panel,states,groups,min_strict_errors,min_mean_regret_veh_s
+augmented,dry,72,72,0,0.0
+augmented,ordinary_visited,93,93,0,0.0
+augmented,residual_supply,40,10,2,0.10700000000000429
+derived,dry,72,72,0,0.0
+derived,ordinary_visited,93,93,0,0.0
+derived,residual_supply,40,10,2,0.10700000000000429
+local,dry,72,8,23,1.0676388888888935
+local,ordinary_visited,93,93,0,0.0
+local,residual_supply,40,2,14,2.3889999999999993

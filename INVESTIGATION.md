@@ -889,3 +889,89 @@ python -m scripts.network_learning_report --runs outputs/factorial --diagnostics
 ```
 
 The bounded factorial is complete. Physics supplies observable variables that remove the exact aliases, and it explains why a few learned continuations work. Available inputs and network reward alone yielded inconsistent behavioral changes and higher average cost than the local/local control. The result is specific to training from scratch in this fixed-J2 corridor. The experiment does not establish zero-shot benefits, generalization to adaptive J2, or which individual augmented feature caused a response.
+
+## 15. Partial release, physical information and supervised corridor control
+
+This is the first milestone on `research/physics-guided-network-control`, based on `c2e8d10`. J2 remains on its prescribed 24 s greens. J1 uses the same 150 m links, one-second clock, five-second clearance and signal automaton throughout. The class-project branch and its numerical snapshots are outside this extension.
+
+### Q1. Partial release from a stop-line arrival sequence
+
+Write $a_k$ for the mass reaching J1's mainline stop line at step $k$ under free-flow translation, and $x_k$ for the mass already on A2 that reaches J2's stop line at that step. At the reference CFL number one, these sequences are the reversed initial cell masses. Ready mass is placed at $k=0$. Let $T_c=10$ steps be A2 traversal time, $c=\mu\Delta t=0.56$ veh the per-step service capacity, and $g_i^k$ the mainline green indicator. The independent model evolves ready queues and releases by
+
+$$
+u_k=\min(Q_1^k+a_k,cg_1^k),\qquad
+v_k=\min(Q_2^k+x_k+u_{k-T_c},cg_2^k),
+$$
+$$
+Q_1^{k+1}=Q_1^k+a_k-u_k,\qquad
+Q_2^{k+1}=Q_2^k+x_k+u_{k-T_c}-v_k,
+$$
+
+with zero release at negative indices. B1 starts with service-ready mass and has the same capacity. The initial state is dry, B2 is empty, and receiving does not restrict the transfer. Initial A2 mass can consume service ahead of the release. The recurrence also carries unserved mass into the next downstream green. In the empty-link continuous limit, a saturated pulse of mass $a$ with lead delay $\tau$ and initial J1 green duration $d$ contributes at most $\min[a,\mu(d-\tau)_+,\mu(T_{\rm close}-\tau-T_c)_+]$ to the current J2 window. Noncontiguous or sub-saturated arrivals require the sequence recurrence.
+
+The decision depends on the timing of departures across **both** roads. For a candidate first duration $d$, let $e_d^k$ be the combined sink mass departing on step $k$. Extending by one tick changes pre-step cost by $\Delta t\sum_{k=0}^{H-1}(H-1-k)(e_d^k-e_{d+1}^k)$. A flat mainline departure response past the closing window leaves the cost of delaying side-road departures. Reopening, queued downstream mass and gaps in the upstream sequence can change that comparison. This finite-horizon calculation applies to the fixed-J2 free-flow model.
+
+We enumerated legal initial A durations, including immediate switch, and used a predetermined continuation of clearance, B1 service to completion subject to the minimum green, then maximum greens. Separately we solved the legal one-second, 40 s conditional CTM and unrestricted queue schedule families. The 72 new states cross eight upstream arrival shapes and mass/age choices with nine J2 offsets around closing and reopening. Gapped and sub-saturated arrivals are included. In 36 cases there was initially traffic on A2. No trajectory used as the independent predictor came from CTM. All 72 first-action gaps from the restricted physical rule agreed with both the equivalent CTM plans and optimized CTM to $2.85\times10^{-14}$ veh-s. The unrestricted queue comparison gave the same tolerance. The selected restricted continuations also achieved the same CTM cost in this panel. No candidate was receiving-blocked. The maximum absolute cost difference over all individual schedules was $3.70\times10^{-13}$ veh-s.
+
+In 13 optimized cases, the initial A duration released a strict subset of the platoon. At `dry/2/9` (1.20 vehicles initially on A1, 2.70 on B1), the current downstream green closes at 15 s. The 0.38, 0.50 and 0.32 veh packets are due at J1 at steps 1, 4 and 5. Keeping until step 5 releases the first two packets, and 0.88 vehicles reach the current downstream green. A sixth second releases 0.32 more into the link with no additional exit in that window and delays side service. At offset 13 for the same upstream state, switching is preferred. With initially occupied A2, `dry/4/11` releases 0.70 vehicles before switching, and J2 serves 1.04 in the window including 0.34 already on A2. [Release timing, common-axis gap and departure figure](outputs/investigation/research_partial_service/theory/partial_release.pdf)
+
+### Q2. What the observable features preserve
+
+The derived input adds 18 deterministic scalars to the existing local and raw downstream inputs. They encode two fixed timing windows, overlap slack calculated from the earliest predicted nonzero arrival, A2 mass ready or due before the first window closes, and candidate release and marginal service in the two windows for 1, 4, 8 and 12 s probes. Probe durations respect the available initial or next A green. Each marginal service is the scheduled exit mass with that probe less exit mass from the existing downstream sequence alone. The instantaneous receiving fraction and storage remain in the raw features. Above-critical cells are clipped to critical density only in the ballistic projection; the physical features omit the resulting wave and future receiving response. These inputs use current densities, the signal clocks and the fixed program. They carry no teacher values or optimized actions. All students have 71 channels with unavailable inputs zero masked.
+
+The 20 new congested pairs keep J1 inputs, the J2 clock, current entrance receiving and A2 storage fixed. Each pair swaps two above-critical cells inside A2. Their clipped ballistic predictions and all 71 derived inputs are identical. CTM reverses in two pairs. In the stronger pair, `1_8_1`, the gap moves from −4.20 to +2.64 veh-s. A second pair moves from −0.08 to +9.04 veh-s. Across the entire panel the largest same-input gap change is 16.04 veh-s. This demonstrates a residual dependence on the hidden downstream density distribution even when instantaneous supply, total storage and projected service are all available. Disappearance of local aliases on a dry panel is weaker than sufficiency for decentralized control. The supply panel isolates rearrangement at fixed instantaneous receiving, while future receiving can differ. Exact alias grouping and closed-loop results below are conditional on these constructed and visited samples.
+
+
+In the stronger residual pair, both states have initial entrance supply 0.10 veh/s. During the optimal keep continuations, it rises to 0.117 and 0.267 veh/s at step 1 in the two arrangements. In the first arrangement the best keep branch delays the switch by one step, transfers no mainline vehicles before switching, and sees the same 4.80 early J2 exits as switch-first. In the second, keep releases approximately 1.03 vehicles before switching at step 4. J2 exits by the close increase from 4.80 to 5.60 relative to switch-first, enough to reverse the preferred decision. Both branches were independently replayed through the actual corridor. [Residual-pair paths](outputs/investigation/research_partial_service/theory/residual_traces.csv)
+
+### Q3. Same conditional teacher, three feature sets
+
+We used a single 40 s one-second-grid CTM teacher that minimizes undiscounted pre-step network occupancy with no terminal cost. J2 follows the same fixed schedule in every branch. The deterministic arrival forecast is zero for dry states and the known scenario means for visited states. The students remain rate free. A masked action is forced identically across inputs; classification is trained and evaluated at legal two-action states. There were 560 training labels (320 timing, 96 supply, 144 visited). We removed 23 ties and weighted the 311 keep and 226 switch labels inversely by class frequency. The three input variants had identical 71–64–64–2 architectures, starts and batches within each seed. Each used 120 supervised epochs with Adam at .001. There was no rollout relabeling or hyperparameter search. Held-out data comprised 72 independent dry states, 40 residual supply states, and 93 separately generated ordinary visited states. Timing groups were kept together and no trajectory was shared between training and test. Classifier logits are classification scores.
+
+| Held-out panel and score | Local only, 513/514/515 | Raw augmented, 513/514/515 | Raw + derived, 513/514/515 |
+| --- | --- | --- | --- |
+| Independent dry balanced accuracy | 53.7 / 56.3 / 49.6% | 78.5 / 74.1 / 76.7% | 84.1 / 80.4 / 78.5% |
+| Dry pairs with both actions correct (of 132 strict reversals) | 0 / 0 / 0 | 84 / 72 / 81 | 93 / 89 / 84 |
+| Dry mean first-action regret, veh-s | 2.55 / 4.52 / 4.05 | 0.70 / 0.81 / 0.78 | 0.46 / 0.66 / 0.70 |
+| Residual supply balanced accuracy | 50.0 / 50.0 / 50.0% | 78.6 / 78.6 / 78.6% | 96.2 / 96.2 / 96.2% |
+| Ordinary visited balanced accuracy | 79.7 / 76.7 / 81.0% | 73.8 / 75.7 / 78.4% | 78.7 / 76.1 / 75.4% |
+
+On the dry panel the exact local-input alias floor is 23 wrong actions and 1.068 veh-s mean regret; exposing downstream timing removes those exact aliases. On the residual supply panel the raw and derived observation floors are two wrong actions and 0.107 veh-s. All three derived students reached the floor and all students missed at least one member of each strict supply reversal. The raw augmented students had 1.923 veh-s mean regret there. On ordinary visited states, local-only had the highest balanced accuracy for every seed. Mean regret for raw augmented was 7.84/7.44/1.85 veh-s, compared with 2.30/2.49/2.05 for raw + derived and 2.06/3.04/2.01 for local. Coverage and absolute gap size matter independently of classification accuracy.
+
+In the actual 40 s continuations from the three archived partial-service states, the derived students matched CTM's first switches at 2, 3 and 6 s and its 0.56, 0.56 and 1.12 vehicles through the first downstream green for **all nine seed-case runs**. Raw augmented matched eight of nine. Local-only matched none of the optimal switch times. Raw seed 515 switched at 5 s in the third state, one second early, and lost 0.56 vehicle of current-window discharge. The files also record learned and reference continuations on 16 new closing/reopening states. [Continuation results](outputs/investigation/research_partial_service/imitation/continuations.csv)
+
+In six separate paired 240 s streams (two per intensity), average network occupancy costs in veh-s were 3,600 for local imitation, 3,524 for raw augmented and 3,473 for derived. The derived reduction relative to raw was 57/63/35 veh-s by seed. CTM receding-horizon control averaged 3,004, local ADB 3,089, fixed J1 3,574 and the original frozen DQN 3,731. Existing corridor reward agents averaged 3,137 (local/local) and 3,290 (augmented/network). The prior rate-free frozen agents ranged from 3,260 to 3,352. This is a small paired comparison with common exogenous streams, J2 offsets and actual CTM updates. The teacher's mean-rate forecast differs from the realized stream and uses rates the students lack. Conditional receding-horizon control is the reference under that forecast and is not a stochastic optimum. The derived representation helped dry imitation and ranked the residual groups well, but did not close the closed-loop gap. [Per-seed and closed-loop comparison](outputs/investigation/research_partial_service/imitation/imitation.pdf)
+
+### Q4. Conservation and discounted credit
+
+Let $A_k$ and $D_k$ be external arrival and sink departure masses during step $k$, and $N_k$ pre-step total mass including virtual queues. Since $N_{k+1}-N_k=A_k-D_k$, summing with geometric weights gives the exact $0<\gamma<1$ identity
+
+$$
+J_\gamma=\Delta t\sum_{k=0}^{H-1}\gamma^k N_k
+=\frac{\Delta t}{1-\gamma}\left[N_0+\sum_{k=0}^{H-1}\gamma^{k+1}(A_k-D_k)-\gamma^H N_H\right].
+$$
+
+The terminal mass term keeps departures after the last charged occupancy sample from altering the objective. For shared initial state and arrivals, the matched gap equals the exit differences weighted by $\Delta t\sum_{k=j+1}^{H-1}\gamma^k$ for flux step $j$. Internal transfer cancels. Replacing this cost with raw throughput changes temporal weights and endpoint behavior. Adding shaping $\gamma\Phi(s_{k+1})-\Phi(s_k)$ to a reward contributes $-\Phi(s_0)+\gamma^H\Phi(s_H)$, so a finite-horizon policy-invariance claim requires a common terminal potential or corresponding terminal correction. In a discounted continuing task, bounded $\Phi$ suffices for the terminal contribution to vanish as $H$ grows.
+
+B2 receives only its own external arrivals, and its sink service follows the prescribed J2 clock. Its CTM and source-queue updates are therefore an autonomous function of its initial state, exogenous stream and that clock. Subtracting B2 occupancy shifts the fixed-J2 objective by an action-independent term on matched arrival paths. This argument applies to both discounted and undiscounted costs, and it leaves the original scaling of the remaining cost to be specified in any future training comparison. Adaptive J2 would invalidate this autonomy in general.
+
+
+For nine visited states, both minimizing CTM branches replayed identical B2 occupancy and exit histories. At $\gamma=.995$ the reconstructed keep–switch gaps differ from direct discounted occupancy by at most $6.83\times10^{-13}$ veh-s. The paired gaps with and without B2 differ by at most $2.28\times10^{-13}$ veh-s. This verifies the accounting for fixed J2. The effect on future learning remains an untested hypothesis. [Discount and B2 audit](outputs/investigation/research_partial_service/imitation/credit_identity.csv)
+
+### Reproduction and review gate
+
+The designated remote checkout passed **56 tests**. All 14 archived isolated-snapshot hashes matched. The archive contains the release landscapes, per-duration CTM and theory costs, actual winning fluxes, training and test labels, all nine supervised checkpoints with hashes, all-seed accuracy/regret, paired episode rows and provenance. The 132 closed-loop policy/stream rows share one arrival hash per stream; maximum stepwise mass residual was 1.69e−14 vehicles.
+
+From repository root with the remote environment dependencies active:
+
+```sh
+export PYTHONPATH=".:$PYTHONPATH"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m pytest -q
+awk '$2 ~ /^outputs\/final\//' SHA256SUMS.txt | sha256sum -c
+python scripts/network_service_study.py --output outputs/service_research_release
+python scripts/network_service_imitation.py --output outputs/service_imitation
+python scripts/network_service_figures.py --study outputs/service_research_release --imitation outputs/service_imitation
+```
+
+This completes the bounded Q1–Q3 experiment and Q4 derivation. The agreement on dry partial releases identifies when downstream timing and arrival structure matter. Identical-feature congestion reversals establish a concrete boundary of the current observation. The supervised results make missing inputs and imperfect learning separable in these tests, with mixed implications for visited and closed-loop control. The next milestone is owner review before any reward-based training or adaptive J2. [Reproducible archive](outputs/investigation/research_partial_service/)
