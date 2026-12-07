@@ -1,5 +1,12 @@
 # Traffic Signal CPS handoff
 
+## Next authorized milestone — fixed-J2 physics features and credit
+
+- New runner: scripts/network_physics_credit.py, with two matched observation modes and two policy-equivalent network rewards. Tests: tests/test_network_physics_credit.py. Both are committed but not yet executed remotely.
+- Accessible explanation: EXTENSION.md. The class-project branch remains at 14373cb; the extension belongs exclusively on research/physics-guided-network-control.
+- Next action: run full tests and separate smoke, then the prespecified four conditions x three seeds using the designated machine. See the leading ROADMAP.md section for exact commands, independent evaluation and stopping criteria. No jobs were launched by this documentation/code update.
+
+
 ## Branch separation and next milestone — 2026-12-06
 
 - The completed class project is archived on branch class-project at 14373cb. Research extension branch research/physics-guided-network-control was created from ec0d0a3; main is unchanged.
