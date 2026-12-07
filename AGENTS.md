@@ -1,5 +1,10 @@
 # Instructions for the local coding/research agent
 
+## ACTIVE TASK — class-report/final-revision (2026-12-07)
+
+This branch is for the final CSCI 513 manuscript and presentation ONLY, based on completed investigations through 2a454fe. Follow report/CLASS_REPORT_REVISION.md and use report/corridor_extension_draft.tex as the starting optional extension. This instruction supersedes all older research-branch-only instructions below for this branch. No new numerical experiments or training. Work exclusively on class-report/final-revision; do not modify class-project, main or research/physics-guided-network-control. Retain archived results. Read the report, revise for physical accessibility, validate existing quantitative evidence, regenerate figures as needed, compile and visually inspect the PDF, and produce a concise presentation outline. Check available course requirements, disclose any unavailable rubric. Commit deliverables to this branch and stop for owner review.
+
+
 ## Active instruction — final bounded fixed-J2 learning experiment
 
 The owner-authorized bounded reward-based experiment after 7cf3623 is complete. INVESTIGATION.md §16 records the 58-test remote verification, three matched seeds, same-stream historical and MPC comparisons, and independent service-window diagnostics. EXTENSION.md contains the physical interpretation. Stop for owner review and preserve all archives. Further reward-based training, adaptive J2, larger geometry and class-project changes are outside this milestone.
