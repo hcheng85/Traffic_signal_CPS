@@ -2,7 +2,7 @@
 
 ## Active instruction — final bounded fixed-J2 learning experiment
 
-Owner approved the next controlled research experiment after 7cf3623. Follow the new leading ROADMAP.md milestone and read EXTENSION.md for the accessible physical narrative. Run and verify the newly added scripts/network_physics_credit.py and tests/test_network_physics_credit.py on the designated remote resource before starting the twelve matched training runs. Preserve the existing archive; no class-project changes, no adaptive J2, no larger geometry or open-ended tuning. Stop for review once the four-condition comparison and common-state physical diagnostics are reported. Prior active-task sections are historical.
+The owner-authorized bounded reward-based experiment after 7cf3623 is complete. INVESTIGATION.md §16 records the 58-test remote verification, three matched seeds, same-stream historical and MPC comparisons, and independent service-window diagnostics. EXTENSION.md contains the physical interpretation. Stop for owner review and preserve all archives. Further reward-based training, adaptive J2, larger geometry and class-project changes are outside this milestone.
 
 
 ## Active branch-specific instructions — research extension (2026-12-06)

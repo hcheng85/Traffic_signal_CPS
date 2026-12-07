@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 — Verify the bounded fixed-J2 physics and credit experiment
+
+- Verified the existing training runner with 58 remote tests, a three-episode smoke, and 14 isolated-snapshot hashes. Ran the four matched conditions at each of the three prespecified seeds.
+- Added shared-stream historical and MPC controls, an independent 210-state physical comparison, discounted forced continuations and a paired stochastic replay. Archived training logs, checkpoints, figures, source hashes and the negative credit and partial-service findings in outputs/investigation/research_physics_credit/.
+- Updated the intuitive physical account in EXTENSION.md and the full protocol and results in INVESTIGATION.md §16. The research milestone stops for owner review.
+
 ## 2026-12-06 — Partial service and matched corridor imitation
 
 - Added clock-aligned partial release of arbitrary free-flow arrivals, including admissible initial traffic on A2, and verified duration-specific and optimized costs against CTM on 72 new states.

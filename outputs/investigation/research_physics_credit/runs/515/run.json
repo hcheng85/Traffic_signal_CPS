@@ -1,0 +1,59 @@
+{
+  "seed": 515,
+  "episodes": 180,
+  "horizon": 300,
+  "test_seed": 8211,
+  "test_cases": 36,
+  "test_horizon": 600,
+  "factors": [
+    [
+      "augmented",
+      "global"
+    ],
+    [
+      "derived",
+      "global"
+    ],
+    [
+      "augmented",
+      "relevant"
+    ],
+    [
+      "derived",
+      "relevant"
+    ]
+  ],
+  "gamma": 0.995,
+  "reward_scale": 50.0,
+  "fixed_j2_green": 24,
+  "bootstrap_truncation": true,
+  "trained": {
+    "augmented_global": {
+      "initial_weights_sha256": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+      "final_weights_sha256": "ea3089199b466d5e0140d8e5668066b987cd8fb07017b0c1fcf714f97449c89c",
+      "file_sha256": "032e9f0bfc2083c867410637f3ede9c585dad12b38df4d1ab4a0de133ac541d8",
+      "updates": 13326
+    },
+    "derived_global": {
+      "initial_weights_sha256": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+      "final_weights_sha256": "6c3b086ac7ce787ffc32562a825dd566750d0e105b6d4b385ce96ff0151620b2",
+      "file_sha256": "1f12e82ee89b6af824e73833ef250a3bc00ed71cead836b8631b3a8349d39066",
+      "updates": 13326
+    },
+    "augmented_relevant": {
+      "initial_weights_sha256": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+      "final_weights_sha256": "962270c6e554a2705e52e8cbf48f2fbc2d3ca40b39363cbe3d2adca5a9e5c5d0",
+      "file_sha256": "33281e83341ae89077f45154cf19232c5c6a461ff425ff2c9801766df0b4d43d",
+      "updates": 13326
+    },
+    "derived_relevant": {
+      "initial_weights_sha256": "45f214b70ccc010cebfb9f8d011100d18e8b7dcea980826e24e3d25dbddae1ff",
+      "final_weights_sha256": "4509b32295a12f68e5bb9b8e8cc7f919bf4a7ec912d89aba3343bf642d57ff6d",
+      "file_sha256": "c18fa8c8c649713aa69ce81cd987783b3f5dab78381836135b0d46bd1e5c9dda",
+      "updates": 13326
+    }
+  },
+  "python": "3.8.10",
+  "numpy": "1.24.4",
+  "torch": "2.4.1+cpu"
+}

@@ -975,3 +975,86 @@ python scripts/network_service_figures.py --study outputs/service_research_relea
 ```
 
 This completes the bounded Q1–Q3 experiment and Q4 derivation. The agreement on dry partial releases identifies when downstream timing and arrival structure matter. Identical-feature congestion reversals establish a concrete boundary of the current observation. The supervised results make missing inputs and imperfect learning separable in these tests, with mixed implications for visited and closed-loop control. The next milestone is owner review before any reward-based training or adaptive J2. [Reproducible archive](outputs/investigation/research_partial_service/)
+
+## 16. Can service-window features and conservation-based credit improve reward-trained control?
+
+### Physical question and matched design
+
+A vehicle released at J1 still takes about 10 s to travel 150 m to J2. Early release helps network occupancy only when it improves a future exit. In the matched three-second platoon example the first possible downstream arrival is step 13. With 24 s of J2 green left, the CTM keeps J1 green, and the switch-minus-keep gap is +21.36 veh-s. With 6 s left, the same pulse cannot catch that window. The CTM switches and the gap is −4.00 veh-s. Near closing, J1 may benefit by releasing only a packet that reaches green before switching to serve B1. The fixed-time J2 experiment tests whether reward-trained J1 can use that timing information.
+
+The 2×2 comparison uses raw augmented or derived service-window inputs and either full network occupancy or network occupancy with B2 removed. Only J1 learns. J2 uses the same 24 s greens, and B2 occupancy depends on its own arrivals and the prescribed clock. Removing B2 therefore leaves paired policy cost differences unchanged while changing the scalar reward the network learns from. All four conditions use 71 channels with masking, the same initialization and external arrivals within each seed, a /50 scale, γ=.995 and continuing-task bootstrap. Realized replay differs by policy. These are reward-trained policies with no teacher labels or values supplied.
+
+The three seeds (513–515) each trained four 180-episode, 300 s runs. The held-out set uses 36 new 600 s streams (seed 8211, 12 each at .08/.16/.23 veh/s per source). We paired policies on the same realization and clock. Percentile intervals resample matched training seeds and streams within demand strata. Three training seeds limit inference. Archived corridor policies and fixed/ADB baselines use the same new streams. A separate computationally bounded comparison runs all policies and a 40 s one-second receding-horizon CTM optimizer on the first 240 s of six streams with known mean rates. Training exposure to a free-flow closing edge (front travel plus link travel within ±2 s of closure) and instantaneous receiving restriction is reported per legal two-action A-green decision. These are exposure proxies.
+
+The physical panel reuses 205 held-out states from §15 and adds five archival anchors: three partial releases and the offset-0/18 pair. The independent reference is legal 40 s conditional CTM with fixed J2, no terminal cost and the stated mean-rate forecast (dry in the constructed cases). For the five anchors and one prespecified visited heavy-demand state, we separately enumerate the γ=.995 reference and force both first actions before following each frozen policy. Deterministic pairs use identical mean arrivals; the visited state also uses 32 fresh paired Poisson futures. The rollout cost includes no network bootstrap. A network score gap times −50 has the same sign convention and units as a cost gap, while its continuing optimization target differs from these finite-horizon rollouts.
+
+### Held-out costs and exposure
+
+All entries are network vehicle-seconds per 600 s stream. Each seed column averages the same 36 streams.
+
+| Inputs / reward | 513 | 514 | 515 | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Raw / full | 11,048.58 | 11,632.61 | 11,297.07 | 11,326.08 |
+| Derived / full | 10,976.04 | 10,940.36 | 11,327.99 | 11,081.47 |
+| Raw / minus B2 | 11,547.93 | 11,402.38 | 11,961.52 | 11,637.27 |
+| Derived / minus B2 | 11,056.80 | 11,055.63 | 10,955.82 | 11,022.75 |
+
+| Paired contrast | Mean change [veh-s] | Descriptive paired 95% interval |
+| --- | ---: | ---: |
+| Add derived inputs at full reward | −245 | −679 to +108 |
+| Add derived inputs at minus-B2 reward | −615 | −991 to −310 |
+| Remove B2 at raw inputs | +311 | −199 to +716 |
+| Remove B2 at derived inputs | −59 | −402 to +235 |
+| Average derived-input effect | −430 | −598 to −268 |
+| Average B2-subtraction effect | +126 | −101 to +337 |
+| Interaction | −370 | −988 to +275 |
+| Derived/minus B2 versus raw/full | −303 | −602 to +13 |
+
+The derived-input main contrast was negative at each seed and grew in magnitude with demand (−128, −325 and −836 veh-s). The raw/full to derived/minus-B2 comparison corresponds to 2.7% lower average cost, with a small positive change for seed 513. The reward change alone did not demonstrate a benefit, and the interaction had different signs across seeds. The removed B2 term accounted for 25.7–26.1% of cumulative training occupancy and averaged 3,467.65 veh-s in held-out episodes for every policy.
+
+Derived/minus B2 averaged 260.39 exits, 22.47 vehicles remaining, 14.98 blocked J1 green seconds and 120.82 clearance seconds. Raw/full averaged 259.94 exits, 22.92 vehicles remaining, 17.34 blocked seconds and 120.38 clearance seconds. The ADB baseline averaged 10,557.43 network vehicle-seconds and fixed time averaged 11,659.06. Training edge exposures ranged from 7.55% to 7.75%, restricted receiving from 4.27% to 4.99%, and strong restriction (below 70% of free supply) from 0.81% to 1.14% of legal A-green decisions. Exposure frequencies alone do not identify the learned mechanism.
+
+### What the policies learned about the service window
+
+| Input / reward | Correctly recover both actions, out of 132 strict dry pairs (513 / 514 / 515) | Mean visited regret by seed [veh-s] |
+| --- | ---: | ---: |
+| Raw / full | 15 / 6 / 5 | 3.25 / 4.04 / 3.03 |
+| Derived / full | 0 / 18 / 0 | 3.15 / 2.78 / 2.32 |
+| Raw / minus B2 | 0 / 2 / 27 | 2.33 / 3.51 / 2.92 |
+| Derived / minus B2 | 3 / 10 / 10 | 2.00 / 1.94 / 2.73 |
+
+In the timing anchor, 10 of 12 newly trained networks moved the switch score in the expected direction when J2's green was shortened, but only two selected both correct actions. They were raw/full seed 515 and derived/minus B2 seed 514. On the 72-state dry panel, derived/minus B2 shifted the score in the expected direction for 100/124/106 of the 132 strict pairs, while correct action pairs were much less frequent. All 132 pairs reuse the same underlying states across seeds. The lower average closed-loop cost with derived inputs does not establish reliable recovery of the dry switching boundary. None of the new networks recovered either exact-input supply reversal from §15.
+
+In the three closing-window anchors, the CTM optimum starts with a short keep, ending at 2, 3 or 6 s. In the representative 3 s case, the front reaches J1 at step 2 and takes another 10 s to reach J2. That gives one packet of 0.56 vehicles time to exit before J2 closes at step 13. Waiting a fourth second releases a second packet, which misses that green. Derived/minus B2 seed 514 did exactly that: both continuations get the same 0.56 vehicles through J2, but the later switch delays four side-road vehicles by one second and increases occupancy cost from 113.20 to 117.20 veh-s. Seed 515 switched immediately and missed the packet, with cost 116.32 veh-s. Across the 36 new seed/condition/case combinations, 26 switched immediately and just one reproduced the CTM-best departure continuation (derived/full seed 514 at the 6 s case). The archived §14 augmented/network seed 515 reproduced all three. This contrasts with the stronger supervised recovery in §15.
+
+For the 3 s partial case the independent same-forecast discounted CTM gap is +1.87 veh-s. Derived/minus B2 seed 514 gives a converted network-score gap of +9.02, yet the independently replayed frozen continuation gives −1.89. Holding first-action and forecast conventions fixed exposes the missed opportunity in the subsequent switch timing. It does not establish an infinite-horizon value error. The offset-0/18 pair retains opposite preferences after discounting, with +16.75 and −3.82 veh-s. All audited forced paths preserved the full and B2-subtracted discounted gaps within numerical tolerance. [Representative release and held-out effects](outputs/investigation/research_physics_credit/diagnostics/physics_credit.pdf)
+
+On the separate heavy-demand visited state, all 12 frozen policies favored keep in the independent 32-draw paired replay. The estimated discounted switch-minus-keep gaps ranged from +63.00 to +85.46 veh-s, and every paired interval excluded zero. The discounted CTM mean-forecast gap was +94.35 veh-s. The stochastic pairs compare two frozen continuations with common Poisson futures, while the CTM pair optimizes each branch under constant arrivals. This single visited check cannot establish value accuracy on the rest of the state distribution. [Paired frozen-policy draws and intervals](outputs/investigation/research_physics_credit/diagnostics/paired_mc_intervals.csv)
+
+### Same-stream historical and receding-horizon controls
+
+On the 36 new streams, archived local/local averaged **10,915.51** veh-s, archived augmented/network **11,343.80**, and the original frozen isolated DQN **12,422.29**. Derived/minus B2 cost 107 veh-s more than the archived local/local average (paired interval −75 to +287; every matched training seed had higher mean cost) and 465 more than ADB (+229 to +736). It reduced cost by 1,400 veh-s versus the original frozen DQN (−1,687 to −1,101). The archived policies have different prior training protocols, so these comparisons are performance context; the matched 2×2 estimates isolate the two experimental changes.
+
+On the six shared 240 s prefixes the conditional CTM MPC averaged **3,893.68** veh-s, versus **4,031.10** for derived/full, **4,089.51** for derived/minus B2 and **4,122.33** for ADB. This bounded MPC uses the same plant and fixed J2, constant known mean rates, a 40 s one-second schedule search, and no future realized arrivals. The six-stream ordering need not agree with the full 600 s evaluation. [Paired full episodes and MPC prefixes](outputs/investigation/research_physics_credit/diagnostics/)
+
+### Reproduction and review gate
+
+The unmodified training runner from cb6a62e passed 58 remote tests and the 14 isolated-snapshot hash checks. The three-episode smoke passed with 51 optimizer updates per condition. Each full fit made 13,326 updates. The archived verification confirms shared initial weights, learning updates, matched stream hashes, identical B2 trajectories where replayed, correct occupancy-to-reward accounting and legal actions. The joint 756-row held-out set has maximum stepwise mass residual 2.63e−14 vehicles; the bounded comparison has 132 rows. All checkpoints, training and evaluation rows, paired effects, case labels, forced continuation traces, hashes and the compact figure are in [the research archive](outputs/investigation/research_physics_credit/).
+
+Run from the repository root with the designated remote environment active:
+
+```sh
+export PYTHONPATH=".:$PYTHONPATH"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m pytest -q
+awk '$2 ~ /^outputs\/final\//' SHA256SUMS.txt | sha256sum -c
+python -m scripts.network_physics_credit --output outputs/physics_credit_smoke \
+  --seed 513 --episodes 3 --test-cases 3 --test-horizon 60
+for seed in 513 514 515; do
+  python -m scripts.network_physics_credit --output "outputs/physics_credit/$seed" --seed "$seed"
+done
+python scripts/network_credit_diagnostics.py --runs outputs/physics_credit --output outputs/credit_diagnostics
+python -m scripts.network_credit_report --runs outputs/physics_credit --diagnostics outputs/credit_diagnostics
+```
+
+The bounded experiment is complete. Derived service features improved the averaged matched performance contrast under the tested protocol. The independent diagnostics still show that choosing when to end a release is harder than responding to the direction of a timing change. The credit subtraction has a conservation justification with fixed J2 and no demonstrated independent benefit here. The next step is owner review.

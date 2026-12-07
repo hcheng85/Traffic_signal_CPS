@@ -1,6 +1,6 @@
 # From one intersection to two: a short physical explanation
 
-This is an optional extension of the completed CSCI 513 project, not a replacement for its report. The submitted-scope source is archived on branch `class-project` at `14373cb`. The detailed research records live on `research/physics-guided-network-control`. This overview describes verified results through `7cf3623`; new reward-based runs are not yet verified.
+This is an optional extension of the completed CSCI 513 project, not a replacement for its report. The submitted-scope source is archived on branch `class-project` at `14373cb`. The detailed research records live on `research/physics-guided-network-control`. This overview includes the verified fixed-J2 reward-based experiment.
 
 ## 1. The one new physical ingredient
 
@@ -45,10 +45,16 @@ Vehicle fractions reflect continuum density, not fractional individual cars. The
 
 A local neural network has no information about the downstream clock. Raw augmented inputs expose the clock; derived features express when approaching mass can actually receive downstream service. In the supervised experiment, the three derived networks reproduce 93, 89, and 84 of 132 matched timing reversal pairs, versus 84, 72, and 81 for raw augmented inputs and zero for local-only. The pairs reuse states and are not independent trials. All nine derived seed-case runs reproduce the three archived optimal partial-service switching times. Ordinary visited-state and closed-loop results are mixed. This is evidence of improved representation in supervised imitation, not proof of improved reward-trained control.
 
-The global objective also differs physically from the local one: internal transfer cancels in network conservation. Under fixed J2, B2 is autonomous, so its occupancy can be subtracted from the global reward without changing the optimal upstream decision for matched initial conditions and arrival paths. Whether this helps learning is the next bounded experiment, not an established result.
+The global objective also differs physically from the local one: internal transfer cancels in network conservation. Under fixed J2, B2 is autonomous, so its occupancy can be subtracted from the global reward without changing the optimal upstream decision for matched initial conditions and arrival paths. The matched reward experiment tests whether removing that term helps learning.
 
-## 5. Recommended presentation
+## 5. What changed in the reward-trained policies
+
+Across three training seeds, adding service-window features lowered mean network occupancy cost by 430 vehicle-seconds per 600 s episode, averaging over the two reward conditions. Removing B2 occupancy showed no independent benefit. Local ADB still had lower cost over the full held-out panel.
+
+The 13-second closing example shows why a lower average cost is only part of the result. The optimum keeps J1 green for three seconds, releases the first packet, then switches. One new agent switched immediately and no mainline traffic exited before J2 closed. Another kept green for four seconds. It released an extra packet into A2, but the extra packet arrived too late for the window, and the side road waited an extra second. The first agent missed a chance to discharge. The second released beyond the useful window. [Four-panel figure](outputs/investigation/research_physics_credit/diagnostics/physics_credit.pdf) · [Detailed results](INVESTIGATION.md#16-can-service-window-features-and-conservation-based-credit-improve-reward-trained-control)
+
+## 6. Recommended presentation
 
 For the class report, retain the isolated-intersection story as the main result. If the instructor permits an extension, use at most a short two-page outlook or one explanatory slide: geometry and shared flux, the matched timing example, the partial-service result, and the lesson about observable physical information. The timing example alone is sufficient to explain why the simple configuration does not directly generalize. Put the factorial, 71-input features, discounted identities, residual congestion aliases and detailed diagnostics in the research branch, not the class-report main text. No course page limit or rubric has been independently verified.
 
-Source: INVESTIGATION.md sections 12–15 and the compact archives in outputs/investigation/network_theory and outputs/investigation/research_partial_service. All class artifacts remain untouched.
+Source: INVESTIGATION.md sections 12–16 and the compact archives in outputs/investigation/network_theory and outputs/investigation/research_partial_service. All class artifacts remain untouched.
