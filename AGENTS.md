@@ -1,5 +1,10 @@
 # Instructions for the local coding/research agent
 
+## Active instruction — final bounded fixed-J2 learning experiment
+
+Owner approved the next controlled research experiment after 7cf3623. Follow the new leading ROADMAP.md milestone and read EXTENSION.md for the accessible physical narrative. Run and verify the newly added scripts/network_physics_credit.py and tests/test_network_physics_credit.py on the designated remote resource before starting the twelve matched training runs. Preserve the existing archive; no class-project changes, no adaptive J2, no larger geometry or open-ended tuning. Stop for review once the four-condition comparison and common-state physical diagnostics are reported. Prior active-task sections are historical.
+
+
 ## Active branch-specific instructions — research extension (2026-12-06)
 
 The first Q1–Q3 research milestone and the analytical Q4 check are complete. See INVESTIGATION.md §15 and the research archive for the verified partial-service, observation and supervised-learning results. The next milestone is owner review before any reward-based training, adaptive J2 or topology change.
