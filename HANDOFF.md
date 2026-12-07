@@ -1,5 +1,12 @@
 # Traffic Signal CPS handoff
 
+## Branch separation and next milestone — 2026-12-06
+
+- The completed class project is archived on branch class-project at 14373cb. Research extension branch research/physics-guided-network-control was created from ec0d0a3; main is unchanged.
+- The new leading ROADMAP.md section defines Q1–Q7. Next task: Q1–Q3 only (partial-service theory and derived features, residual observation audit, bounded local/augmented/derived-feature imitation comparison), plus optional analytical conservation/credit derivation. Stop for owner review before further RL training or adaptive downstream control.
+- Prior 12 fits and 53-test remote verification are preserved; no new computations were performed during this branch/documentation update. Read the latest branch instructions, verify local status and preserve uncommitted work before switching. All future research outputs and commits belong to the research branch.
+
+
 ## Physics-guided learning follow-up
 
 - Independently reaggregated archived phase/supply counterfactuals: original local observations impose minimum 20/126 and 4/12 strict errors respectively, uniformly weighted mean first-action regret lower bounds 0.6921 and 2.0 veh-s. See §14 and scripts/network_aliasing_audit.py.
