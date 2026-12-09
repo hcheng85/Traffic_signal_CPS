@@ -217,18 +217,18 @@ def corridor():
     title(w,"B","Same traffic, different J2 green")
     for y,row in zip((1,0),states.query("panel == 'timing_anchor'").sort_values("member").itertuples()):
         w.barh(y,24-int(row.member),height=.37,color=GREEN,alpha=.75)
-        w.text(24.5,y,f"{'Keep' if row.gap>0 else 'Switch'} ({row.gap:+.2f})",
+        w.text(24.5,y,f"{'Keep' if row.gap>0 else 'Switch'} ({row.gap:+.2f} veh·s)",
                va="center",fontsize=7.9)
     w.axvline(13,color=RUST,ls="--",lw=1)
     w.text(13.4,.5,"First J2 arrival",color=RUST,size=8,va="center")
-    w.set(xlim=(0,35),yticks=(1,0),yticklabels=("24 s left","6 s left"),
-          xticks=(0,6,13,24),xlabel="Time [s] (gaps in veh·s)")
+    w.set(xlim=(0,38),yticks=(1,0),yticklabels=("24 s left","6 s left"),
+          xticks=(0,6,13,24),xlabel="J2 green remaining after the decision [s]")
     title(d,"C","Partial service at a 13-second closing window")
     selection=trace.query("case == 'archived_partial/2/11' and forced_first == greedy_first")
     for (policy, seed, color, label) in (
             ("ctm_undiscounted",-1,"#101010","CTM, switch at 3 s"),
-            ("derived_relevant",514,RUST,"DQN, switch at 4 s"),
-            ("derived_relevant",515,BLUE,"DQN, switch at 0 s")):
+            ("derived_relevant",514,RUST,"Learned J1 policy, switch at 4 s"),
+            ("derived_relevant",515,BLUE,"Learned J1 policy, switch at 0 s")):
         path=selection[(selection.policy==policy)&(selection.seed==seed)].sort_values("t")
         for column, style in (("main_exit","-"),("side_exit","--")):
             y=np.r_[0.,path[column].cumsum()]
@@ -251,6 +251,9 @@ def audit(independent, full_landscape):
     assert ref.sum() == 23
     for column, count in expected.items():
         assert int(((independent[column] < -1e-9)==ref).sum()) == count, column
+    # Base rates: a constant keep rule matches every CTM keep; the DQN switches in three states.
+    assert int((~ref).sum())==26 and int((independent.dqn_action==1).sum())==3
+    assert int(((independent.dqn_action==1)&ref).sum())==1
     cross=pd.read_csv(ISOLATED/"boundaries.csv").query("panel == 'independent'").dropna(subset=["first_ctm_switch"])
     err=(cross.first_ctm_switch-cross.theory_tau).abs()
     assert len(cross)==6 and round(err.max(),2)==.50 and round(err.mean(),2)==.24
@@ -259,7 +262,13 @@ def audit(independent, full_landscape):
     visits=full_landscape.query("panel == 'visited'")
     assert len(visits)==32 and int(((visits.ctm_gap < -1e-9)==visits.dqn_action).sum())==31
     assert int(((visits.ctm_gap < -1e-9)==visits.dqn_action)[visits.visited_stratum_selected].sum())==8
+    assert int((visits.ctm_gap >= -1e-9).sum())==30  # always-keep base rate on visited states
     actions=pd.read_csv(ISOLATED/"policy_actions.csv")
+    masked=actions.query("panel == 'independent' and model.str.startswith('rate_free')").merge(
+        independent[["state","ctm_gap"]],on="state")
+    masked["agree"]=masked.action==(masked.ctm_gap < -1e-9)
+    assert sorted(masked.groupby("model").agree.sum())==[24,24,37]
+    assert sorted(masked.groupby("model").action.mean().round(2))==[.08,.59,.86]
     students=actions.query("panel == 'independent' and model.str.startswith('student_full')").merge(
         independent[["state","ctm_gap"]],on="state")
     students["agree"]=students.action==(students.ctm_gap < -1e-9)
@@ -325,6 +334,9 @@ def audit(independent, full_landscape):
     derived=(average.derived_global+average.derived_relevant)/2
     assert round(derived-raw)==-430 and round(100*(raw-derived)/raw,1)==3.7
     assert average.adb_j1<min(average.derived_global,average.derived_relevant)
+    best=average[["augmented_global","augmented_relevant","derived_global","derived_relevant"]].min()
+    assert best==average.derived_relevant
+    assert round(best-average.archive_local_local)==107 and round(best-average.adb_j1)==465
     assert len(credit.case.unique())==36
     partial=pd.read_csv(CREDIT/"continuations.csv")
     partial=partial.query("case.str.startswith('archived') and forced_first == greedy_first").copy()

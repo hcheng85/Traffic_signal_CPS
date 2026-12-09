@@ -21,7 +21,7 @@
 \graphicspath{{figures/}}
 \hypersetup{
   pdftitle={When Should a Traffic Signal Switch? Physics and Learning at an Isolated Intersection},
-  pdfauthor={Hao Cheng}
+  pdfauthor={Hao Cheng and Saurav Sharma}
 }
 \captionsetup{font=small,labelfont=bf}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -43,14 +43,14 @@
 \title{\textbf{When Should a Traffic Signal Switch?\\
 Physics and Learning at an Isolated Intersection}\\[4pt]
 \large CSCI 513: Autonomous Cyber-Physical Systems --- Final Project Report}
-\author{Hao Cheng}
+\author{Hao Cheng \and Saurav Sharma}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Two traffic states with the same queue counts can call for different signal decisions if approaching vehicles are at different distances. We study this effect at an isolated signal by coupling a traffic conservation law, a timed signal, and a reinforcement-learning controller. A delay balance between two service sequences predicts when the signal should switch. On 49 independent matched-count states, it predicts 47 of the decisions of a deterministic cell transmission planner. A reduction that retains stop-line arrival times predicts all 49. The reward-trained network agrees on 25 states, while networks of the same architecture trained to imitate the planner agree on 46--49. The original learned controller uses 12.9\% less vehicle-time than tuned fixed timing in closed loop. Its 3.1\% mean advantage over tuned queue pressure has an interval that includes zero. A short two-intersection extension shows how travel time and the remaining downstream green can make it optimal to release only part of a platoon. Together the results connect the physical opportunity to discharge traffic with switching decisions and distinguish good episode performance from recovery of the physical mechanism.
+Two traffic states with the same queue counts can call for different signal decisions if approaching vehicles are at different distances. We study this effect at an isolated signal by coupling a traffic conservation law, a timed signal, and a reinforcement-learning controller. A delay balance between two service sequences predicts when the signal should switch. On 49 independent matched-count states, it predicts 47 of the decisions of a deterministic cell transmission planner, and both misses lie within 0.06\,s of the predicted threshold. A reduction that retains stop-line arrival times, which is exact in free flow, reproduces all 49. The reward-trained network agrees on 25 states, no more than a rule that never switches, while networks of the same architecture trained to imitate the planner agree on 46--49. The original learned controller uses 12.9\% less vehicle-time than tuned fixed timing in closed loop. Its 3.1\% mean advantage over tuned queue pressure has an interval that includes zero. Two short extensions change the geometry. With a second signal downstream, travel time and the remaining downstream green can make it optimal to release only part of a platoon. With four approaches, the model reduces exactly to the two-approach case under symmetric demand, and the most loaded approach in each phase sets the green that phase needs. Observed NGSIM demand informs this simplified model but does not validate it. Together the results connect the physical opportunity to discharge traffic with switching decisions and distinguish good episode performance from recovery of the physical mechanism.
 \end{abstract}
 
 \section{Introduction}
@@ -58,9 +58,17 @@ Two traffic states with the same queue counts can call for different signal deci
 
 Two vehicles are approaching on a green road and four are waiting on red. If the approaching vehicles are two seconds away, keeping green can serve them promptly. If they are four seconds away, the signal can do better by starting the switch and serving the waiting road first. In our reference numerical experiment, the two cases have identical vehicle counts and the same signal clock. The cost of switching rather than keeping changes from $+8$ to $-4$ vehicle-seconds. The difference comes from when vehicles can reach a stop line.
 
-The signal chooses between two requests each second: keep the active phase or start a switch. A switch spends five seconds in yellow and all-red during which the model serves neither road. The goal is to minimize the time spent by vehicles in the modeled system, including vehicles outside the road waiting to enter. The signal must also follow the legal timing sequence and prevent conflicting greens. We assess a green-indication requirement and an entry-queue limit separately.
+\paragraph{Problem statement.} The plant is one signalized intersection with two conflicting single-lane approaches, A and B. Each second the controller receives the current state: densities on both roads, entry-queue lengths, current mean arrival rates and the signal mode and clock. It returns one request: keep the active green or start a switch. Future random arrivals are not observed. The objective is to minimize total vehicle-time in the modeled system over an episode, including vehicles waiting outside the road to enter. The requirements are (R1) no conflicting greens; (R2) every green lasts 8--40\,s, and every switch includes 3\,s of yellow and 2\,s of all-red without discharge; (R3) an approach holding more than two congested vehicles receives a green indication within 50\,s; and (R4) entry queues stay below 45 vehicles. R4 depends on demand, so we monitor it rather than guarantee it.
 
-We ask three questions. Does a controller trained from traffic experience improve on tuned conventional controls? Can a physical argument predict the preferred action of an independent numerical planner? Does the learned controller use this same mechanism? We answer them with paired stochastic episodes, deterministic counterfactuals that preserve vehicle counts, imitation of the planner, and direct replay of the frozen controller. The deterministic comparisons have specified forecasts and horizons. They explain controlled decisions, while the episode results describe behavior under stochastic traffic.
+We ask three main questions. Does a controller trained from traffic experience improve on tuned conventional controls? Can a physical argument predict the preferred action of an independent numerical planner? Does the learned controller use this same mechanism? We answer them with paired stochastic episodes, deterministic counterfactuals that preserve vehicle counts, imitation of the planner, and direct replay of the frozen controller. The deterministic comparisons have specified forecasts and horizons. They explain controlled decisions, while the episode results describe behavior under stochastic traffic. Finally, we ask how the mechanism changes with a downstream signal or four approaches.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A switching threshold derived from clearance and waiting time (\cref{eq:taustar}), with an exact discrete identity that expresses every first-action cost difference as a difference in cumulative exits (\cref{eq:departures}).
+\item A test against an independent planner that enumerates legal schedules. The test states have equal vehicle counts but different vehicle positions, which isolates the effect of arrival time (\cref{sec:rq3}).
+\item A physical reading of a learned controller on the same states. Planner imitation and frozen-policy replay separate closed-loop gains from recovery of the mechanism (\cref{sec:rq4}).
+\item Two bounded extensions: a corridor in which only downstream exits count, and a four-approach junction with parallel service and an observed-demand pipeline (\cref{sec:corridor_extension,sec:four_approach}).
+\end{itemize}
 
 \section{Background and Related Work}
 \label{sec:background}
@@ -73,7 +81,11 @@ f(\rho)=\min\{\vf\rho,\ w(\rhoJ-\rho)\}.
 \end{equation}
 The first term describes light traffic traveling at free-flow speed $\vf$. The second describes reduced flow under congestion, with backward wave speed $w>0$ and zero flow at jam density $\rhoJ$. The cell transmission model (CTM) is the conservative Godunov discretization of this equation~\citep{daganzo1994,daganzo1995}. Our stop-line arrival approximation draws on cumulative-count theory~\citep{newell1993,daganzo1997}.
 
-Fixed timing and adaptive feedback address the same delay and throughput tradeoffs~\citep{webster1958,papageorgiou2003}. Optimizers already use forecast arrivals, platoons, and phase-change times to schedule service~\citep{sen1997,mirchandani2001,lammer2008,xie2012}. Queue pressure is another established approach~\citep{varaiya2013}. Deep reinforcement learning estimates action values from experience~\citep{mnih2015,vanhasselt2016,wei2021}. Our contribution is a controlled comparison in one model: derive a physical switching threshold, test it against an independent CTM planner, and use the same states to interpret a learned controller. The timing logic follows timed and hybrid automata~\citep{alur1994,henzinger1996}; the independent finite-trace monitors are motivated by signal temporal logic~\citep{maler2004,donze2010}.
+\paragraph{Signal control.} Webster's fixed-time rules balance delay against cycle length~\citep{webster1958}. Deployed adaptive systems such as SCATS and SCOOT adjust timing from detector data~\citep{sims1980,robertson1991}, and a review covers the wider range of strategies~\citep{papageorgiou2003}. Several optimizers schedule phases from predicted arrivals, platoons or connected-vehicle data~\citep{sen1997,mirchandani2001,he2012,xie2012,feng2015}. Others embed the CTM in signal optimization~\citep{lo1999} or let signals self-organize around anticipated platoons~\citep{lammer2008}. Max-pressure control derives from throughput-optimal scheduling~\citep{tassiulas1992,varaiya2013}. Queueing theory asks when a server with setup or switchover times should move between queues~\citep{hofri1987,liu1992}. Here signal clearance plays the role of that switchover time. Formal-methods work synthesizes traffic controllers from temporal-logic specifications~\citep{coogan2016,coogan2017}.
+
+\paragraph{Learning.} Reinforcement learning has been applied to signal control with tabular methods and deep Q-networks~\citep{abdulhai2003,genders2016,wei2018,wei2019}, building on DQN and Double DQN~\citep{mnih2015,vanhasselt2016}; \citet{wei2021} survey models and evaluation practice. \citet{ault2020} constrain learned signal policies to be interpretable.
+
+\paragraph{How this work differs.} The optimizers above use predicted arrivals to choose a schedule, and the learning studies report closed-loop performance. We ask a narrower question in one model. We derive from conservation and clearance when switching is better, and we test that prediction against an independent schedule enumeration on states that differ only in vehicle position. We then use the same states to read what a learned controller responds to. The ingredients are standard; the contribution is the controlled comparison that connects them. The timing logic follows timed and hybrid automata~\citep{alur1994,henzinger1996}, and the independent finite-trace monitors are motivated by signal temporal logic~\citep{maler2004,donze2010}.
 
 \section{Solution Overview}
 \label{sec:overview}
@@ -85,7 +97,9 @@ Fixed timing and adaptive feedback address the same delay and throughput tradeof
 \label{fig:setup}
 \end{figure}
 
-\Cref{fig:setup} shows the reference intersection. Each approach is 150\,m long. There are no turning movements, pedestrians or downstream blockages in this isolated configuration. Unadmitted vehicles remain in an entry queue and count toward the objective. The full controller observes both density fields, entry queues, current mean arrival rates and the signal mode and clock. The next stochastic arrival draw is unavailable at the decision time.
+\Cref{fig:setup} shows the reference intersection.
+
+\paragraph{Assumptions and constraints.} Each approach is a single 150\,m lane with through traffic only. There are no turning movements, pedestrians or downstream blockages in this isolated configuration. Traffic follows the deterministic triangular flux law, and external arrivals are Poisson draws at a known mean rate. Vehicles that cannot enter wait in an entry queue and count toward the objective. Yellow is modeled as zero discharge, a simplification rather than an engineering standard. The full controller observes both density fields, entry queues, current mean arrival rates and the signal mode and clock. The next stochastic arrival draw is unavailable at the decision time. Decisions occur once per second, and the reference planners evaluate finite horizons under a deterministic arrival forecast.
 
 \begin{figure}[!htbp]
 \centering
@@ -181,12 +195,43 @@ Assume $\tau\le 2L+g_B$, so the returning green reaches a waiting A batch. Relat
 \end{align}
 Here $(x)^+=\max(0,x)$. The switch-first plan is cheaper when $\tau>\tau^\star$. A longer approach time or a larger opposing queue favors switching, whereas longer clearance favors keeping. With two approaching and four waiting, the threshold is 3.62\,s. The continuous comparison assumes a batch, complete service, legal green durations, and the two stated continuations. The CTM test instead distributes the moving traffic over cells and can optimize later switches.
 
+\subsection{Formal reasoning and novelty}
+\label{sec:formal}
+
+Formal reasoning has three roles here. Proofs bound the plant and the signal for every controller and arrival sequence. Exact enumeration supplies a reference decision under a stated forecast. The two-plan derivation predicts that decision from physical quantities. Everything about the learned controller and closed-loop queues is empirical (\cref{tab:formal}).
+
+\begin{table}[!tb]
+\centering\small
+\caption{What each main claim rests on. Proofs hold for every legal controller and arrival sequence under the listed assumptions; the other rows are computations or estimates.}
+\label{tab:formal}
+\begin{tabular}{P{4.6cm}P{3.3cm}P{3.6cm}P{2.6cm}}
+\toprule
+Claim & Evidence & Assumptions & Where\\
+\midrule
+Densities stay in $[0,\rhoJ]$; queues stay nonnegative; mass is conserved & Proof (\cref{lem:ctm}) & CFL condition & \cref{app:formal}\\
+Free-flow mass moves one cell per step, so stop-line arrival times are exact & Proof (\cref{lem:transport}) & CFL number one; uncongested path & \cref{app:formal}\\
+A first-action cost gap equals a difference in cumulative exits & Algebraic identity; replay check to $10^{-9}$ & Common initial state and arrivals & \cref{eq:departures}, \cref{app:physicalchain}\\
+No conflicting greens; legal green and clearance lengths (R1, R2) & Proof (\cref{prop:safety}); independent trace audit & Automaton semantics & \cref{app:formal}\\
+Green indication within 50\,s (R3) & Proof (\cref{prop:service}) & Window $\ge 2L+\gmax$ & \cref{app:formal}\\
+No controller serves total demand above 0.498\,veh/s & Proof (\cref{prop:capacity}) & Constant Poisson demand & \cref{app:formal}\\
+Switching threshold $\tau^\star$ & Derivation; tested against CTM & Batch arrival, complete service, two plans & \cref{sec:mechanism,sec:rq3}\\
+CTM first-action reference & Exact enumeration & Deterministic forecast, 40\,s horizon & \cref{sec:planner}\\
+Closed-loop cost differences & Paired bootstrap estimate & 24 held-out streams & \cref{sec:rq1}\\
+Entry queues below 45 vehicles (R4) & Finite-trace monitor & Tested arrivals only & \cref{sec:rq1}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The traffic model, timed automaton, Double DQN, imitation learning and schedule enumeration are existing methods. The new elements are the two-plan threshold stated as a balance of exits, the matched-count test design, and the use of theory, planner, imitation and replay on common states to interpret one learned controller.
+
 \section{Implementation}
 \label{sec:implementation}
 
 The simulator, signal automaton and monitors are Python modules. NumPy advances the CTM, PyTorch trains the DQN, and the numerical planner enumerates signal patterns and evaluates their costs in batches. The experiment uses the same physical update for all policies. Stored tests compare planner costs with step-by-step simulation, check mass and density invariants, and audit legal timing and shared random streams.
 
 Independent verification mattered for the reduced model: rounding fractional queues to whole vehicles erased arrivals below one-half vehicle per step. Preserving fractional loads repaired the queue update. A separate comparison across road lengths subtracts travel time under a matched permanent-green reference, so longer free-flow travel does not masquerade as signal delay. Implementation and run details are in \cref{app:protocol,app:support}.
+
+The extensions reuse these modules. The corridor couples two road updates through a shared link flux. The four-approach model reuses the traffic parameters and the signal automaton unchanged, applies the same flux update to four roads, and adds a four-road trace monitor. A separate pipeline converts NGSIM vehicle trajectories~\citep{ngsim2016} into per-second approach demand. It splits records into trips and counts crossings of virtual detectors upstream of the stop line. When most trips start too close to the intersection to cross a detector, it counts discharges instead.
 
 \section{Experimental Results}
 \label{sec:results}
@@ -225,9 +270,9 @@ All 72 snapshot traces passed the phase and finite-window monitor checks, includ
 \label{fig:theory}
 \end{figure}
 
-The independent test crosses seven front delays (0--6\,s) with seven waiting masses on B. A carries two approaching vehicles and has been green for 12\,s. With no new arrivals, these 49 states isolate placement from demand. The two-plan rule agrees with the unrestricted CTM first action in 47 states. The six visible crossovers are within 0.50\,s of the prediction at a one-second decision resolution (\cref{fig:theory}). The mean absolute difference is 0.24\,s. For the magnitude check, CTM follows the same two rounded plans and completes service. Optimizing later switches outside those plans can change the full CTM gap.
+The independent test crosses seven front delays (0--6\,s) with seven waiting masses on B. A carries two approaching vehicles and has been green for 12\,s. With no new arrivals, these 49 states isolate placement from demand. The two-plan rule agrees with the unrestricted CTM first action in 47 states. Both misses lie within 0.06\,s of $\tau^\star$: three waiting vehicles at $\tau=5$\,s ($\tau^\star=5.06$\,s), and eight waiting at $\tau=2$\,s, where the predicted gap is exactly zero and ties resolve to keep. They reflect the one-second grid rather than a different mechanism. The six visible crossovers are within 0.50\,s of the prediction at a one-second decision resolution (\cref{fig:theory}). The mean absolute difference is 0.24\,s. The panel fixes the mass and age on A; an earlier 42-state panel with other masses and an 8\,s green age agrees in all 42 states. For the magnitude check, CTM follows the same two rounded plans and completes service. Optimizing later switches outside those plans can change the full CTM gap.
 
-The arrival-curve Bellman and ADB select all 49 CTM actions. The count-only model misses all 23 CTM switches. In the opening example, the 2-second platoon can be served before B starts without a large wait on B. After shifting the same vehicles two seconds upstream, the saved B waiting wins the balance. A count-preserving queue model loses this timing difference. A full-versus-stopped controller comparison removes both the counts and positions of moving vehicles; the matched-count intervention above isolates position.
+The arrival-curve Bellman and ADB select all 49 CTM actions. This agreement is expected rather than a second test. In dry free flow at CFL number one, shifting mass by its travel time is exact (\cref{lem:transport}), so the arrival curves represent these states exactly. The check confirms the reduction and its implementation. The two-plan rule, which ignores how mass is spread and which later switches are optimal, is the substantive test. The count-only model misses all 23 CTM switches. In the opening example, the 2-second platoon can be served before B starts without a large wait on B. After shifting the same vehicles two seconds upstream, the saved B waiting wins the balance. A count-preserving queue model loses this timing difference. A full-versus-stopped controller comparison removes both the counts and positions of moving vehicles; the matched-count intervention above isolates position.
 
 The arrival-curve result has a domain limit. When congestion is spatially separated from the stop line or receiving capacity blocks admission, free-flow translation and instant access to congested mass can misstate when vehicles will discharge. The completed inlet audit traces a switch reversal to altered discharge and shows a failure of the known-cap point-queue approximation (\cref{app:physicalchain}).
 
@@ -241,7 +286,9 @@ The arrival-curve result has a domain limit. When congestion is spatially separa
 \label{fig:landscape}
 \end{figure}
 
-The original reward-trained DQN agrees with optimized CTM on 25 of the 49 controlled states, including only one of the 23 CTM switches. In \cref{fig:landscape}, the DQN responds to moving the platoon, but largely in the wrong direction on the illustrated slice. On a different set of 32 legal states drawn from trajectories of the original DQN on fresh stochastic streams, it agrees with CTM in 31 cases. It agrees in 8 of the 9 states retained after stratifying these candidates by the CTM and DQN decisions. Both samples are diagnostic. The dry states expose an interpretable failure and the visited states show why it is unsafe to turn this into an overall error rate.
+The original reward-trained DQN agrees with optimized CTM on 25 of the 49 controlled states. It switches in only three of them and matches one of the 23 CTM switches. A rule that never switches would agree in 26, so on approaching platoons the reward-trained controller behaves almost like never switching. In \cref{fig:landscape}, the DQN score responds to moving the platoon, but largely in the wrong direction on the illustrated slice.
+
+On a different set of 32 legal states drawn from trajectories of the original DQN on fresh stochastic streams, it agrees with CTM in 31 cases. CTM switches in only 2 of these states, so never switching would agree in 30. Along the controller's own trajectories switching is rarely optimal, which is how its episode cost can be good while its switching boundary is wrong. It agrees in 8 of the 9 states retained after stratifying these candidates by the CTM and DQN decisions. Both samples are diagnostic rather than an overall error rate. Training seeds also matter. The three rate-masked checkpoints all beat pressure in closed loop, yet they agree in 24, 24 and 37 of the 49 controlled states, with switch rates from 0.08 to 0.86.
 
 We also trained the same architecture with planner labels using dataset aggregation (DAgger)~\citep{ross2011}. Full-input students agree in 46--49 of 49 controlled states across three seeds and recover all 23 CTM switches. Students trained with the stopped view agree in 30--33. These are action comparisons. The imitation scores are classification scores. The result establishes that the architecture can express the physical response under supervision. The experiments leave the cause of the reward-trained policy's errors unresolved.
 
@@ -258,12 +305,15 @@ The same state also separates the action itself from the rest of the plan. Under
 
 \FloatBarrier
 \input{corridor_extension_draft}
+\input{four_approach_extension}
 
 \section{Conclusion}
 \label{sec:conclusion}
-At one intersection, clearance puts a price on changing who can discharge. When a platoon is close, holding green can avoid that cost. When it is further away, serving the stopped road first may save more waiting. The two-plan threshold explains this crossover, and the controlled CTM tests show why retaining arrival times works better than retaining counts alone. The original DQN lowers episode cost relative to fixed timing, but its scores and decisions often miss the crossover on matched dry states. Planner imitation and frozen-policy replay help distinguish what the architecture can represent from what the trained policy actually does.
+At one intersection, clearance puts a price on changing who can discharge. When a platoon is close, holding green avoids that price. When it is further away, serving the stopped road first saves more waiting. The two-plan threshold predicts this crossover, and the independent CTM planner confirms it on matched-count states: 47 of 49 decisions, with both misses at the one-second grid boundary. Retaining arrival times works where retaining counts alone fails. The reward-trained DQN lowers episode cost relative to fixed timing, but on these states it behaves almost like never switching; imitation shows that the same network can represent the crossover. The key difficulty was separating these two questions. Closed-loop cost alone could not show whether the learned controller used the mechanism. Matched-count counterfactuals, an independent planner and frozen-policy replay could.
 
-Adding a second intersection changes which upstream releases can turn into downstream exits. Even with the same traffic update and a fixed downstream clock, the closing green can make a partial release preferable to either an immediate switch or completing the platoon. The isolated and corridor findings apply to simulated geometry, observations and schedules. Predicting service in congested links with hidden spatial structure and learning under adaptive downstream control remain open.
+The extensions keep the traffic law and change which discharges count. With a downstream signal, an upstream release matters only if it reaches the downstream green, which can make a partial release optimal. With four approaches, the most loaded approach in each phase sets the green it needs, and the model reduces exactly to the two-approach case under symmetric demand. All findings apply to simulated geometry, observations and schedules. The NGSIM comparison shows that queues at the observed site depend on turns, lanes and signal timing that the model omits. Open problems include a reduced model for congested links and blocked entrances, learning under adaptive downstream control, and calibration against observed discharge once the signal timing is available.
+
+\paragraph{Team contributions.} H.~Cheng developed the isolated and corridor models, the switching theory, the reference planners and the learning experiments, and prepared the manuscript. S.~Sharma developed the four-approach model and its arrival-curve analysis, the NGSIM data pipeline with its evidence and geometry audits, and the data and experimental-setup draft.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
@@ -329,7 +379,7 @@ $\gmin,\ \gmax$ & green limits & 8\,s, 40\,s \\
 $y,\ r,\ L$ & yellow, all-red, lost time & 3\,s, 2\,s, 5\,s (regime study: $r\in\{1,2,4,7\}$) \\
 $T$ & episode length & 300\,s (regime study: 600\,s) \\
 $W$ & service window (\cref{prop:service}) & 50\,s \\
---- & entry-queue warning level (R3) & 45 vehicles \\
+--- & entry-queue warning level (R4) & 45 vehicles \\
 $H$ & planner and ADB horizon & 60\,s; later switches on a 2\,s grid in closed loop \\
 \bottomrule
 \end{tabular}
@@ -401,9 +451,43 @@ The inlet flux cancels from total mass because the source queue is counted. The 
 
 
 \FloatBarrier
+\section{Four-approach and observed-demand details}
+\label{app:four}
+
+Baselines were tuned on validation seeds 1101--1106 over all scenarios except the overload stress case. The selected settings, fixed 30\,s greens and pressure margins of 16 (sum) and 8 (largest approach), are interior to their grids. \Cref{tab:four} reports means over the 12 held-out seeds 2101--2112. All 252 held-out episodes satisfy the conflict, legality, green-length, clearance and 50\,s service checks, and mass residuals stay below $10^{-13}$ vehicles. In the overload case, the 45-vehicle entry-queue limit fails in 75\% of episodes under every policy, consistent with demand above capacity ($Y>1$).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Four-approach held-out costs (vehicle-seconds per 300\,s episode, mean of 12 paired seeds). $Y$ is the critical flow ratio. Sum and Max are pressure rules that weight a phase by the sum or the largest of its approaches. The last column is the paired difference between the Max rule and fixed time, with the number of seeds it wins.}
+\label{tab:four}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Scenario & Rates N, S, E, W (veh/s) & $Y$ & Fixed & Sum & Max & Max $-$ fixed\\
+\midrule
+Symmetric & 0.20 each & 0.71 & 7{,}069 & 7{,}434 & 7{,}262 & $+193$ (4/12)\\
+Unequal groups & 0.27, 0.27, 0.13, 0.13 & 0.71 & 9{,}270 & 7{,}233 & 6{,}990 & $-2{,}280$ (11/12)\\
+Within-NS imbalance & 0.30, 0.08, 0.19, 0.19 & 0.88 & 8{,}388 & 7{,}965 & 7{,}777 & $-612$ (10/12)\\
+Variable & random, 60\,s blocks & --- & 11{,}154 & 10{,}040 & 9{,}889 & $-1{,}265$ (11/12)\\
+Wave & random, sinusoidal & --- & 12{,}056 & 10{,}813 & 10{,}690 & $-1{,}366$ (12/12)\\
+Congested & 0.27, 0.25, 0.26, 0.24 & 0.95 & 12{,}684 & 12{,}507 & 12{,}593 & $-91$ (7/12)\\
+Overload (stress) & 0.40 each & 1.43 & 33{,}787 & 33{,}904 & 34{,}001 & $+213$ (5/12)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When the imbalance lay within one phase, the largest-approach rule's advantage over summed pressure was not resolved ($-188\pm277$ vehicle-seconds, 95\% normal interval; 8 of 12 seeds), although the heavy approach's mean maximum entry queue fell from 9.3 to 5.9 vehicles. Under independent Poisson arrivals, pressure-control phase traces diverge from the two-approach traces in all 36 seed--profile cases.
+
+\paragraph{Four-curve rule.} The comparison uses a 40\,s horizon, a one-second schedule grid and a $\pm1$ vehicle-second tie band. Its 52 states comprise 36 symmetric cases, 10 with imbalance within a phase and 6 with different arrival times on paired approaches; 3 are near ties. The gap error has mean 0.14 and maximum 4.00 vehicle-seconds, because the reduced and CTM costs count occupancy differently. Within this panel, serving each phase to completion never changes the chosen action. A separately constructed reduced-model example shows that it can. There, complete service keeps ($+0.64$ vehicle-seconds) while optimized continuation switches ($-7.28$). The example uses instantaneous pulses of 10--12 vehicles, above the road capacity, so it is a property of the reduced optimization problem rather than a CTM-verified traffic case.
+
+\paragraph{NGSIM processing.} The window covers 2{,}060\,s of Lankershim Boulevard trajectories at intersection 2. Trips are split at gaps longer than 1\,s, and the first record inside the intersection zone serves as the stop-line proxy. Only through movements are kept, with 3, 3, 1 and 2 lanes on N, S, E and W. The N detector sits 150\,m upstream. The S detector sits at 75\,m, because northbound trips leave the previous intersection's zone only about 77\,m upstream, so S demand is the neighboring signal's discharge. No E or W trip is first observed beyond 150\,m, so their demand comes from discharge counts. Phase sequence, splits, clearance intervals and offset are unavailable from the current portal and are not imputed. Under a three-lane divisor, 570 south-approach cell snapshots exceed jam density; a four-lane sensitivity removes them, but lane continuity is unconfirmed, so the processed values are unchanged. Only aggregate statistics are reported here. The source data are U.S.\ DOT/FHWA NGSIM trajectories licensed under CC BY-SA 3.0~\citep{ngsim2016}.
+
+\paragraph{Provenance.} The extension is on branch \texttt{feature/four-approach-ngsim-extension} of \url{https://github.com/sauravcodes-dotcom/Traffic_signal_CPS} at commit \texttt{fcbf4c4}, branched from the isolated snapshot \texttt{14373cb}. Results are under \texttt{outputs/extension/}, and the commands are in that branch's \texttt{docs/complex\_intersection\_notes.md} and \texttt{data/README.md}. The raw and fully processed NGSIM files are not in version control.
+
+\FloatBarrier
 \section{Reproducibility and scope of this revision}
 \label{app:repro}
-The archived isolated evidence is preserved at commit \texttt{14373cb} and the corridor evidence through \texttt{2a454fe}. The original class verification recorded 36 tests; the later corridor verification recorded 58. This editorial revision reads saved artifacts and regenerates report figures. It does not add scientific runs. Repository \texttt{report/RESULTS.md} provides the exact sources, commands and cross-checks. The following build uses the project Python environment and LaTeX.
+The archived isolated evidence is preserved at commit \texttt{14373cb} and the corridor evidence through \texttt{2a454fe}; the four-approach evidence is at \texttt{fcbf4c4} (\cref{app:four}). The original class verification recorded 36 tests and the later corridor verification 58; the four-approach branch reports 94 repository tests. This editorial revision reads saved artifacts and regenerates report figures. It does not add scientific runs. Repository files \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} give the exact sources, an independent recomputation of the main quantities, and the commands. The following build uses the project Python environment and LaTeX.
 
 {\small
 \begin{verbatim}

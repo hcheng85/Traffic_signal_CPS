@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-09 — Independent review and rubric revision of the CSCI 513 report
+
+- Added `report/INDEPENDENT_REVIEW.md`, a read-only assessment of the isolated, corridor and teammate four-approach/NGSIM work, with recomputation scripts in `report/review_checks/`. Every headline number reproduced from archived rows.
+- Revised the manuscript against the course template and rubric:
+  - an explicit problem statement (R1–R4), contributions, assumptions and constraints, and a broader related-work positioning using existing DOI-checked references;
+  - a formal-reasoning table separating proofs, exact computations and statistical estimates, plus a novelty statement;
+  - base rates for the DQN agreement, exactness wording for the free-flow reductions, and the local-learning comparator in the corridor;
+  - corrected Figure 7 labels.
+- Integrated Saurav Sharma's four-approach and observed-demand extension (§6.5, Appendix F; evidence cited at `fcbf4c4`, not copied). Added him as co-author with a team-contributions paragraph and cited the NGSIM data (CC BY-SA 3.0).
+- No simulations or training were run. Only `revision_corridor.pdf` changed among the figures; the 23-page PDF builds without warnings.
+
 ## 2026-12-07 — Revise the CSCI 513 report for a new reader
 
 - Rebuilt the main narrative around a matched-count switching reversal, with the physical setup, conservation, clearance, independent CTM validation and learned-policy interpretation introduced in that order. Moved formal proofs and secondary investigations to appendices.

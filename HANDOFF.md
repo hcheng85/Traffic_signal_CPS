@@ -1,5 +1,16 @@
 # Traffic Signal CPS handoff
 
+## Independent review and rubric revision — 2026-12-09
+
+- **Branch.** Started from the clean `class-report/final-revision` at `e0b39b0`; changes are confined to this branch.
+- **Review.** `report/INDEPENDENT_REVIEW.md` assesses all three configurations and the manuscript, and lists the verified and reported claims. The scripts in `report/review_checks/` recompute them from archived rows. The teammate script needs a checkout of `sauravcodes-dotcom/Traffic_signal_CPS` at `fcbf4c4`.
+- **Owner decisions.** Saurav Sharma is a team member, and his work is integrated selectively; the full review is public in this repository.
+- **Manuscript.** The essential items E1–E6 and the rubric items were applied (see review §11). The four-approach section is `report/four_approach_extension.tex`, with details in Appendix F. The PDF has 23 pages, and the main text ends on page 13.
+- **Next action.**
+  - Both authors confirm the author line, the team-contributions wording and §6.5.
+  - The owner decides whether a generative-AI disclosure is needed. The rubric does not require one but holds the team responsible.
+  - Then submit. No further experiments are recommended (review §10).
+
 ## Completed class-report revision
 
 - The editorial checkout started clean and fast-forwarded to a6cc9fb on class-report/final-revision. The revised 16-page report, its six regenerated vector figures, and the nine-slide outline are in report/. The main text ends on page 10. The corridor section fits within two pages of content.
