@@ -1,0 +1,38 @@
+% Generated from report/final_report.tex for the CSCI 513 template version.
+\section{Solution Overview}
+\label{sec:overview}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{revision_setup.pdf}
+\caption{Isolated plant and flow law. (A) Two conflicting single-lane roads feed the signal. Each has an upstream entry queue, ten 15\,m cells, and a controlled outlet. The arrows show vehicle motion; the two movements cannot receive green together. (B) The road carries its maximum flow of 0.5625 vehicles/s at the critical density. Beyond that density, congestion reduces flow. An open signal outlet has a separate limit of 0.56 vehicles/s. Road layout and the flux relation are model diagrams.}
+\label{fig:setup}
+\end{figure}
+
+\Cref{fig:setup} shows the reference intersection.
+
+\paragraph{Assumptions and constraints.} Each approach is a single 150\,m lane with through traffic only. There are no turning movements, pedestrians or downstream blockages in this isolated configuration. Traffic follows the deterministic triangular flux law, and external arrivals are Poisson draws at a known mean rate. Vehicles that cannot enter wait in an entry queue and count toward the objective. Yellow is modeled as zero discharge, a simplification rather than an engineering standard. The full controller observes both density fields, entry queues, current mean arrival rates and the signal mode and clock. The next stochastic arrival draw is unavailable at the decision time. Decisions occur once per second, and the reference planners evaluate finite horizons under a deterministic arrival forecast.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,
+              text width=3.9cm,minimum height=1.0cm,inner sep=3pt,
+              execute at begin node={\hyphenpenalty=10000\relax}},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  line/.style={font=\scriptsize,align=center}]
+\node[box,fill=orange!10] (controller) at (0,2.25) {Controller\\chooses keep or switch};
+\node[box,fill=orange!10] (mode) at (8.6,2.25) {Timed signal\\enforces legal requests};
+\node[box,fill=blue!7] (traffic) at (0,0) {Roads and entry queues\\receive stochastic arrivals};
+\node[box,fill=green!10] (monitor) at (8.6,0) {Trace monitor\\checks the realized history};
+\draw[arr] (controller) -- node[above,line]{action request} (mode);
+\draw[arr] (traffic) -- node[left,line]{observation} (controller);
+\draw[arr] (mode.south west) -- node[above,sloped,line]{outlet service} (traffic.north east);
+\draw[arr,dashed] (traffic) -- node[below,line]{state and flux history} (monitor);
+\draw[arr,dashed] (mode) -- node[right,line]{phase history} (monitor);
+\end{tikzpicture}
+\caption{Feedback and monitoring. The controller proposes an action; the timed signal enforces the legal phase sequence. The signal sets outlet service in the traffic update. Independent monitors read the simulated histories. The analytical rule and deterministic planner supply separate reference decisions for the learned controller.}
+\label{fig:architecture}
+\end{figure}
+
+\paragraph{System architecture.} The traffic state evolves continuously in the model and is updated on a grid. The controller changes a discrete signal mode, which controls the outlet flux (\cref{fig:architecture}). This coupling makes the model a hybrid cyber-physical system. We evaluate every policy through the same timed signal and traffic update.

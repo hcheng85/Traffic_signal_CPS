@@ -1,5 +1,11 @@
 # Traffic Signal CPS handoff
 
+## Course-template version — 2026-12-09
+
+`report/final_report_csci513.tex` (PDF `report/final_report_csci513.pdf`, 20 pages) applies the CSCI 513 LaTeX template to the verified manuscript. Its section files are in `report/csci513_sections/`. The scientific text and numbering are unchanged; `report/RESULTS.md` lists the differences. `final_report.tex` and its PDF are retained unchanged.
+
+**Next action:** the owners choose which PDF to submit. The template version follows the course format. Section text is duplicated across the two versions, so apply any further wording change to both, or retire one.
+
 ## Final verification and build — 2026-12-09 (submission review)
 
 **Status:** the verification requested after `82febe6` is complete. `report/final_report.pdf` is now built from the final source: 22 pages, main text and conclusion ending on page 13. The build record is `report/RESULTS.md`.

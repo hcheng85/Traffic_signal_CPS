@@ -1,0 +1,74 @@
+% Generated from report/final_report.tex for the CSCI 513 template version.
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{Closed-loop performance and formal checks}
+\label{sec:rq1}
+
+The original snapshot uses 24 held-out 300\,s cases: 12 seeds, each with a variable and a wave arrival profile. Policies share each realized arrival stream. Fixed time holds each green for its chosen duration. Queue pressure requests a switch when congested excess and entry backlog on the opposing road exceed those on green by a tuned margin. Validation cases selected a 24\,s fixed green and an eight-vehicle pressure margin. The two baselines use less input information than the original DQN, and the pressure implementation is a single-junction heuristic.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Network occupancy in 24 paired isolated-intersection episodes, measured in vehicle-seconds. The paired interval is a 95\% percentile bootstrap over cases. A negative difference favors the learned controller.}
+\label{tab:rq1}
+\begin{tabular}{lrrl}
+\toprule
+Controller & Mean cost & DQN improvement & DQN minus baseline [95\% interval]\\
+\midrule
+Fixed time & 5{,}496 & 12.9\% & $-710\ [-1004,-428]$\\
+Queue pressure & 4{,}939 & 3.1\% & $-153\ [-329,+24]$\\
+Double DQN & 4{,}786 & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The learned controller improves on fixed time on these streams. Its mean cost is lower than pressure, with a paired interval that includes zero. A supporting ten-seed study found a 9.7\% mean improvement over pressure when the rate inputs were masked (\cref{app:support}). That removes the explicit rate channels but leaves access to density and queue observations. It does not identify why training changed.
+
+All 72 snapshot traces passed the phase and finite-window monitor checks, including the entry-queue threshold. Under deliberate overload at 0.45 vehicles/s per approach, the archived fixed-time and pressure traces exceed that threshold. The automaton gives the green-indication bound independently of traffic. The finite-trace results characterize queues under the tested arrivals.
+
+\subsection{Does the physical threshold predict the numerical decision?}
+\label{sec:rq3}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{revision_theory.pdf}
+\caption{Independent validation of the isolated-junction theory. (A) At each opposing mass with an observed crossover, the first one-second CTM state to favor switching lies within 0.50\,s of the continuous threshold. The seventh crossover falls outside the sampled delays. (B) Fixing CTM to the same two service plans separates the delay-balance test from the choice of later switches. The mean absolute gap error is 1.98 vehicle-seconds. The plotted costs use rounded service durations in CTM and complete service in both plans.}
+\label{fig:theory}
+\end{figure}
+
+The independent test crosses seven front delays (0--6\,s) with seven waiting masses on B. A carries two approaching vehicles and has been green for 12\,s. With no new arrivals, these 49 states isolate placement from demand. The two-plan rule agrees with the unrestricted CTM first action in 47 states. Both misses lie within 0.06\,s of $\tau^\star$: three waiting vehicles at $\tau=5$\,s ($\tau^\star=5.06$\,s), and eight waiting at $\tau=2$\,s, where the predicted gap is exactly zero and ties resolve to keep. These near-boundary disagreements are consistent with the one-second grid and the two-plan approximation; the comparison does not isolate their individual contributions. The six visible crossovers are within 0.50\,s of the prediction at a one-second decision resolution (\cref{fig:theory}). The mean absolute difference is 0.24\,s. The panel fixes the mass and age on A; an earlier 42-state panel with other masses and an 8\,s green age agrees in all 42 states. For the magnitude check, CTM follows the same two rounded plans and completes service. Optimizing later switches outside those plans can change the full CTM gap.
+
+The arrival-curve Bellman and ADB select all 49 CTM actions and reproduce the cost gaps to within $6\times10^{-14}$ vehicle-seconds. Free-flow transport at CFL number one is exact along uncongested paths (\cref{lem:transport}); treating congested mass as immediately available is a separate approximation. Thus the observed agreement is an exactness check on this panel, not a general proof for queued roads or schedule-dependent admission. The two-plan rule, which ignores how mass is spread and which later switches are optimal, is the substantive test. The count-only model misses all 23 CTM switches. In the opening example, the 2-second platoon can be served before B starts without a large wait on B. After shifting the same vehicles two seconds upstream, the saved B waiting wins the balance. A count-preserving queue model loses this timing difference. A full-versus-stopped controller comparison removes both the counts and positions of moving vehicles; the matched-count intervention above isolates position.
+
+The arrival-curve result has a domain limit. When congestion is spatially separated from the stop line or receiving capacity blocks admission, free-flow translation and instant access to congested mass can misstate when vehicles will discharge. The completed inlet audit traces a switch reversal to altered discharge and shows a failure of the known-cap point-queue approximation (\cref{app:physicalchain}).
+
+\subsection{What does the learned controller use?}
+\label{sec:rq4}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{revision_switching.pdf}
+\caption{Same numerical states, different switching decisions. Top: each cell is one stored state at the labeled front delay and opposing mass. The symmetric-log color scale is shared; blue (negative) favors switching and red (positive) favors keeping. There is no interpolation between samples. Bottom: the outlined row fixes two vehicles approaching A and four waiting on B. Theory and CTM cross zero. The DQN score varies with position, but it stays on the keep side and increases after $\tau=1$\,s while the CTM gap falls or levels off. Read the two lower vertical scales separately. The DQN score is converted to cost-sign units; the three gaps have different objectives or continuations.}
+\label{fig:landscape}
+\end{figure}
+
+The original reward-trained DQN agrees with optimized CTM on 25 of the 49 controlled states. It switches in only three of them and matches one of the 23 CTM switches. A rule that never switches would agree in 26, so on approaching platoons the reward-trained controller behaves almost like never switching. In \cref{fig:landscape}, the DQN score responds to moving the platoon, but largely in the wrong direction on the illustrated slice.
+
+On a different set of 32 legal states drawn from trajectories of the original DQN on fresh stochastic streams, it agrees with CTM in 31 cases. CTM switches in only 2 of these states, so never switching would agree in 30. In this sampled set, switching is rarely optimal. High agreement on such states is therefore compatible with poor recovery of the switching boundary. It agrees in 8 of the 9 states retained after stratifying these candidates by the CTM and DQN decisions. Both samples are diagnostic rather than an overall error rate. Training seeds also matter. The three rate-masked checkpoints all beat pressure in closed loop, yet they agree in 24, 24 and 37 of the 49 controlled states, with switch rates from 0.08 to 0.86.
+
+We also trained the same architecture with planner labels using dataset aggregation (DAgger)~\citep{ross2011}. Full-input students agree in 46--49 of 49 controlled states across three seeds and recover all 23 CTM switches. Students trained with the stopped view agree in 30--33. These are action comparisons. The imitation scores are classification scores. The result establishes that the architecture can express the physical response under supervision. The experiments leave the cause of the reward-trained policy's errors unresolved.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{revision_returns.pdf}
+\caption{One visited wave-state diagnostic. (A) A negative network gap favors switching, while positive paired replay gaps favor keeping. Each replay forces the first action, follows the frozen DQN, and uses the same arrival realization in both arms. Bars are 95\% paired bootstrap intervals for the 40 and 180\,s discounted costs. (B) Under the same deterministic forecast and 40\,s discount convention, the frozen continuation after keep costs 13.59 vehicle-seconds more than its optimized CTM branch. The switch-first continuation matches its CTM branch.}
+\label{fig:returns}
+\end{figure}
+
+The network's cost-sign gap is $-50(Q^{\mathrm{reward}}_{\mathrm{switch}}-Q^{\mathrm{reward}}_{\mathrm{keep}})$. To estimate what its actions actually cost, we clone the simulator state, force either first action, then follow the same frozen policy. At the visited wave state in \cref{fig:returns}, the predicted gap is $-9.32$ vehicle-seconds. The 40\,s paired replay gives $+3.20$ and the 180\,s replay $+7.95$. For stochastic states the replay uses 160 paired futures. The independent costs have zero terminal value and do not use network bootstrapping.
+
+The same state also separates the action itself from the rest of the plan. Under a common deterministic forecast, the 40\,s discounted CTM gap is $+16.34$ and the frozen continuation gap $+2.76$. The frozen policy loses part of the benefit of keeping by making poorer later choices on that branch. The network's training timeout, its missing time-remaining input and the replay's finite horizon all affect what its scores can be compared against. These examples identify a difference under the stated evaluations, without establishing a general stochastic optimal-value error.
+
+\FloatBarrier
+\input{corridor_extension_draft}
+\input{four_approach_extension}

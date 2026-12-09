@@ -1,0 +1,17 @@
+% Generated from report/final_report.tex for the CSCI 513 template version.
+\section{Introduction}
+\label{sec:intro}
+
+\paragraph{Motivation.} Two vehicles are approaching on a green road and four are waiting on red. If the approaching vehicles are two seconds away, keeping green can serve them promptly. If they are four seconds away, the signal can do better by starting the switch and serving the waiting road first. In our reference numerical experiment, the two cases have identical vehicle counts and the same signal clock. The cost of switching rather than keeping changes from $+8$ to $-4$ vehicle-seconds. The difference comes from when vehicles can reach a stop line.
+
+\paragraph{Problem statement.} The plant is one signalized intersection with two conflicting single-lane approaches, A and B. Each second the controller receives the current state: densities on both roads, entry-queue lengths, current mean arrival rates and the signal mode and clock. It returns one request: keep the active green or start a switch. Future random arrivals are not observed. The objective is to minimize total vehicle-time in the modeled system over an episode, including vehicles waiting outside the road to enter. The requirements are (R1) no conflicting greens; (R2) every green lasts 8--40\,s, and every switch includes 3\,s of yellow and 2\,s of all-red without discharge; (R3) an approach holding more than two congested vehicles receives a green indication within 50\,s; and (R4) entry queues stay below 45 vehicles. R4 depends on demand, so we monitor it rather than guarantee it.
+
+We ask three main questions. Does a controller trained from traffic experience improve on tuned conventional controls? Can a physical argument predict the preferred action of an independent numerical planner? Does the learned controller use this same mechanism? We answer them with paired stochastic episodes, deterministic counterfactuals that preserve vehicle counts, imitation of the planner, and direct replay of the frozen controller. The deterministic comparisons have specified forecasts and horizons. They explain controlled decisions, while the episode results describe behavior under stochastic traffic. Finally, we ask how the mechanism changes with a downstream signal or four approaches.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A switching threshold derived from clearance and waiting time (\cref{eq:taustar}), with an exact discrete identity that expresses every first-action cost difference as a difference in cumulative exits (\cref{eq:departures}).
+\item A test against an independent planner that enumerates legal schedules. The test states have equal vehicle counts but different vehicle positions, which isolates the effect of arrival time (\cref{sec:rq3}).
+\item A physical reading of a learned controller on the same states. Planner imitation and frozen-policy replay separate closed-loop gains from recovery of the mechanism (\cref{sec:rq4}).
+\item Two bounded extensions: a corridor in which only downstream exits count, and a four-approach junction with parallel service and an observed-demand pipeline (\cref{sec:corridor_extension,sec:four_approach}).
+\end{itemize}

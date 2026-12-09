@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09 — Course-template version of the report
+
+- Added `report/final_report_csci513.tex` and `report/csci513_sections/`. They apply the instructors' template to the verified manuscript: preamble, course header, title block, numbered headings, `plain` references and per-section files. The new PDF is `report/final_report_csci513.pdf`, 20 pages, with all pages inspected and no warnings.
+- The changes from `final_report.tex` are only the template section titles and run-in labels, two `\citet` rewrites for `plain`, and breakable paths in Appendix F. No scientific text, numbers or figures changed.
+- Omitted the template's `amssymb`, which clashes with `newtxmath`, and loaded `amsthm` before `newtxmath`.
+
 ## 2026-12-09 — Final verification and PDF build
 
 - Verified the 14 snapshot hashes and reran both review scripts. Recomputed the new `82febe6` values from archived rows; `report/make_revision_figures.py` now asserts them. These are the same-stream corridor costs, the arrival-curve gap error and the 3.62 s substitution.

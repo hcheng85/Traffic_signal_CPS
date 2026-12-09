@@ -1,0 +1,171 @@
+% Generated from report/final_report.tex for the CSCI 513 template version.
+\clearpage
+\appendix
+\section{Formal checks for the isolated model}
+\label{app:formal}
+
+\begin{lemma}[Invariants and conservation]\label{lem:ctm}
+Given admissible initial densities and nonnegative initial queues, if $\vf\Delta t\le\Delta x$ and $w\Delta t\le\Delta x$, then for every legal controller and every nonnegative arrival sequence, $0\le\rho_{a,i}^k\le\rhoJ$, $q_a^k\ge0$, and $N_{k+1}=N_k+\sum_a\alpha_a^k-\sum_a F_{a,n-1/2}^k\Delta t$.
+\end{lemma}
+\begin{proof}
+Inflow to cell $i$ is at most $R(\rho_i)\le w(\rhoJ-\rho_i)$, and outflow is at most $S(\rho_i)\le\vf\rho_i$. By \cref{eq:ctm}, $\rho_i^{k+1}\le\rho_i+\tfrac{w\Delta t}{\Delta x}(\rhoJ-\rho_i)\le\rhoJ$ and $\rho_i^{k+1}\ge\rho_i-\tfrac{\vf\Delta t}{\Delta x}\rho_i\ge0$. The entry flux is at most $(q+\alpha)/\Delta t$, so $q\ge0$. Summing \cref{eq:ctm} over cells telescopes all interior fluxes.
+\end{proof}
+
+Our parameters satisfy the CFL condition with equality for the free-flow speed ($\vf\Delta t=\Delta x$). In unconstrained free flow, an interior cell advances its mass by one cell per step.
+
+\begin{lemma}[Exact free-flow transport at CFL $=1$]\label{lem:transport}
+For an interior cell, if $\vf\Delta t=\Delta x$ and $\rho_{i-1}^k,\rho_i^k,\rho_{i+1}^k\le\rhoc$, then $\rho_i^{k+1}=\rho_{i-1}^k$. A free-flowing vehicle in cell $j$ therefore reaches the stop-line cell after exactly $n-1-j$ steps if receiving capacity remains unconstrained on its path.
+\end{lemma}
+\begin{proof}
+For $\rho\le\rhoc$, $S(\rho)=\vf\rho$ and $R(\rho)=f_{\max}\ge\vf\rho'$ for every $\rho'\le\rhoc$, because $\rhoc=\rhoJ-f_{\max}/w$. Hence $F_{i-1/2}=\vf\rho_{i-1}$ and $F_{i+1/2}=\vf\rho_i$, and \cref{eq:ctm} gives $\rho_i+\rho_{i-1}-\rho_i$.
+\end{proof}
+
+\begin{proposition}[Timing safety]\label{prop:safety}
+On every trace, for every controller: (i) at most one approach discharges in any step; (ii) each completed green lasts between $\gmin$ and $\gmax$ steps; (iii) between the last green step of one approach and the first green step of the other there are exactly $L$ steps without discharge.
+\end{proposition}
+\noindent This follows from the phase and clock rules in \cref{sec:automaton}. Additionally, an audit of all 72 held-out traces confirmed it independently of the code that enforces it.
+
+\begin{proposition}[Controller-independent service bound]\label{prop:service}
+Under the automaton, any run without a green indication for approach $a$ has length at most $2L+\gmax$. Hence the requirement
+$\varphi_{\mathrm{serv}}=\mathbf{G}_{[0,T-W]}\big(P_a>2\rightarrow\mathbf{F}_{[0,W]}\,\mathrm{green}_a\big)$
+holds on every trace, for every controller and every arrival sequence, whenever $W\ge 2L+\gmax$.
+\end{proposition}
+\begin{proof}
+If the first non-green step of $a$ is $k$, the signal spends $L$ steps clearing $a$, at most $\gmax$ steps on the opposing green, and another $L$ steps clearing it. Thus $a$ is next green by step $k+2L+\gmax$. The initialization in $G_A$ yields no longer initial wait.
+\end{proof}
+\noindent Here $W=2L+\gmax=50$\,s. The implication holds for windows that fit in the trace and guarantees an indication. Discharge additionally depends on sending demand, and the queue can grow despite regular greens.
+
+\begin{proposition}[Capacity limit for every controller]\label{prop:capacity}
+For any legal controller the long-run green fraction has upper bound $\gmax/(\gmax+L)$. With constant Poisson demand, if $\lambda_A+\lambda_B>\mu\,\gmax/(\gmax+L)$ ($0.498$\,veh/s here), then $N_k\to\infty$ almost surely.
+\end{proposition}
+\begin{proof}
+Each green lasts at most $\gmax$ steps and is followed by $L$ steps without discharge. Departures are therefore at most $\mu\,T\gmax/(\gmax+L)+\mu\gmax$ over $[0,T]$, while arrivals grow as $(\lambda_A+\lambda_B)T$ almost surely by the strong law of large numbers.
+\end{proof}
+\noindent The bound gives a symmetric capacity ceiling of about $0.249$\,veh/s per approach. Stability below it depends on the policy and demand. Since the on-road mass is bounded, sustained overload eventually violates the entry-queue threshold.
+
+\FloatBarrier
+\section{Parameters}
+\label{app:params}
+\begin{center}\small
+\begin{tabular}{lp{6.3cm}p{6.2cm}}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+$\Delta x,\ \Delta t$ & cell length, time step & 15\,m, 1\,s (CFL: $\vf\Delta t/\Delta x=1$) \\
+$n$ & cells per road & 10 (150\,m); also 20 and 40 \\
+$\vf,\ w,\ \rhoJ$ & free-flow speed, wave speed, jam density & 15\,m/s, 5\,m/s, 0.15\,veh/m \\
+$f_{\max},\ \rhoc$ & capacity, critical density (derived) & 0.5625\,veh/s, 0.0375\,veh/m \\
+$\mu$ & saturation (stop-line) rate & 0.56\,veh/s \\
+$\gmin,\ \gmax$ & green limits & 8\,s, 40\,s \\
+$y,\ r,\ L$ & yellow, all-red, lost time & 3\,s, 2\,s, 5\,s (regime study: $r\in\{1,2,4,7\}$) \\
+$T$ & episode length & 300\,s (regime study: 600\,s) \\
+$W$ & service window (\cref{prop:service}) & 50\,s \\
+--- & entry-queue warning level (R4) & 45 vehicles \\
+$H$ & planner and ADB horizon & 60\,s; later switches on a 2\,s grid in closed loop \\
+\bottomrule
+\end{tabular}
+\end{center}
+Seeds: DQN training 513--692 (robustness study: training seeds 513--522); baseline validation 1101--1106; test 2101--2112; regime validation 1201--1206; regime test 3101--3112.
+
+
+\FloatBarrier
+\section{Experimental and implementation details}
+\label{app:protocol}
+
+The held-out cases use seeds 2101--2112 with variable and wave profiles. The base rates are drawn independently and uniformly from 0.18 to 0.29 vehicles/s. The variable profile alternates $(+\beta,-\beta)$ additions to the approach rates in 60\,s blocks, with $\beta$ equal to 0.085 and $-0.07$. The wave profile multiplies each base rate by $1+0.5\sin(t/38+\phi_a)$, with $\phi=(0,2.3)$. Arrivals are drawn as Poisson counts at each step. The original checkpoint uses 180 training episodes of 300\,s, seeds 513--692, with the wave profile every third episode. Baseline settings use both profiles at validation seeds 1101--1106, disjoint from training and evaluation. Fixed greens are selected from 12, 16, 20, 24, 30 and 36\,s. Pressure margins are selected from 0, 1, 2, 3, 5, 8 and 12 vehicles. In the pressure formula, pressure is the entry queue plus $\sum_i(\rho_i-\rhoc)^+\Delta x$.
+
+The DQN has 20 normalized cell densities, two entry queues scaled by 45 and clipped at 3, two current mean rates scaled by $\mu$, a six-component mode indicator, and elapsed green/mode time scaled by $g_{\max}$. Double DQN selects the best legal next action with the online network and evaluates it with the target network. The original checkpoint uses replay of 40{,}000 transitions, batch size 64, Adam at $7\times 10^{-4}$, Huber loss, gradient clipping at 3, target updates every 500 steps and exploration annealed from 1 to 0.05 over 70\% of training. Updates start after 700 transitions and occur every four steps. Its target omits the bootstrap at the 300\,s timeout~\citep{pardo2018}. The rate-masked and time-limit-bootstrap ablations use separate checkpoints. Imitation starts with labels on teacher trajectories, then labels student-visited states and refits over five additional rounds. Each observation variant uses three seeds. The stopped view retains congested-cell vehicles and entry queues, with moving-vehicle information removed.
+
+The 24-case snapshot uses a paired percentile bootstrap over cases~\citep{efron1993}. The ten-seed study resamples training seeds and test-seed blocks, keeping both demand profiles together. The test report counts the cost only over the sampled time window. For comparisons of 150, 300 and 600\,m roads, the signal delay per arrival is the mean paired vehicle-time above a permanent-green reference divided by the mean arrival count.
+
+\section{Supporting numerical checks}
+\label{app:support}
+
+\paragraph{Training variability.}
+The rate-masked recipe reduced mean vehicle-time by 9.7\% against the tuned pressure comparator across ten training seeds. The hierarchical 95\% interval for the recipe mean was $[-610.1,-334.5]$ vehicle-seconds per episode. The original ten-seed recipe interval was $[-402.8,+19.6]$. These test-seed-block intervals differ from the snapshot case bootstrap in \cref{tab:rq1}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.94\linewidth]{seed_study.pdf}
+\caption{Stored ten-seed comparisons against queue pressure. Each seed is evaluated on the same 24 held-out cases. Negative differences indicate lower cost. Diamonds and hierarchical intervals summarize the recipe means.}
+\label{fig:seeds}
+\end{figure}
+
+\paragraph{Count-only and information comparisons.}
+The earlier reduced Bellman model uses two ready queues, 2\,s steps and 6\,s aggregate clearance. Preserving fractional arrivals changes its cost gaps without changing the original coarse-grid action signs. The corrected finer scans tend to favor serving a ready green queue to near completion in the tested cases. The spatial counterfactuals in the main text show why such a count-only preference can fail for approaching traffic. In a separate 42-regime study, the full-state planner's absolute saving over the stopped view persists at the highest tested demand. That comparison exposes the joint effect of adding moving vehicles and resolving their position. The raw per-length, per-profile and regime results are retained in the research archive.
+
+\paragraph{Original rate and timing checks.}
+The earlier stored CTM and signal checks cover CFL, queue nonnegativity, conservation, action legality and independent plan enumeration. The reference monitor's service check is a finite-window check for a green indication. It can fail in longer-clearance stress cases once the hypothesis of the 50\,s clock bound fails. An entry-queue threshold by itself supplies no universal guarantee under overload.
+
+\FloatBarrier
+\section{Physical boundary tests and the Bellman-to-DQN comparison}
+\label{app:physicalchain}
+
+The discrete transition advances the two density fields and source queues using the upstream receiving flux and signal-controlled downstream flux in \cref{sec:ctm}. It advances the signal mode and clock independently of demand. Let $G_\lambda(x,u)$ denote this joint transition for a deterministic arrival forecast. At the one-second reference resolution the full-state cost recursion is
+\[
+V_h(x)=\min_{u\in{\cal U}(x)}\{N(x)+V_{h-1}(G_\lambda(x,u))\},\qquad V_0=0.
+\]
+On a refined mesh, each control second accumulates the pre-step occupancy integral over the CTM substeps. Held green or clearance is unchanged within that second. At an initial green age of eight seconds, there are 972 legal schedules over 40 seconds. Partitioning by first action gives $Q(\textsf{keep})$ and $Q(\textsf{switch})$. This supplies a cost benchmark for the learned action. The DQN maximizes expected discounted reward with one-step reward $-N/50$ and stochastic arrivals. Even applying the DQN's discount to the deterministic 40\,s costs changes two of the 58 preferred actions relative to undiscounted cost.
+
+In a 600\,m analytical boundary test, a 0.30\,veh/s inflow into initial density of 0.02\,veh/m produced a red-stop shock with predicted speed $-2.31$\,m/s. Integrated red density error was 0.144 vehicles on the 15\,m mesh and 0.054 on the 1.875\,m mesh at 30\,s, with a nonmonotone refinement sequence. Opening a jammed link discharged 11.2 vehicles in 20\,s as predicted by the saturation rate. The clearing-front density error fell from 2.27 to 0.93 vehicles across the same meshes. A jammed red entrance retained the full inflow in the source queue.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{physical_chain.pdf}
+\caption{Negative first-action gaps favor switching. At left, moving a free-flowing platoon changes the preferred action across all three spatial meshes. At right, moving a congested block changes the CTM cost gap despite identical curves supplied to the arrival-curve Bellman model.}
+\label{fig:physicalchain}
+\end{figure}
+
+\Cref{fig:physicalchain} illustrates the matched comparison. The full CTM prefers switching on 19 of 42 platoon states, while the count-only Bellman model keeps on every one. A point-queue Bellman calculation with the estimated arrival curves recovers all 42 preferred actions in this panel. The committed DQN agrees on 27. On 16 jam states, shifting congestion from the stop line to the entrance changes the CTM gap by 84 vehicle-s per matched pair at 15\,m resolution. Both placements still favor keep. This construction changes both inlet supply and initial stop-line demand. It establishes a limitation of the arrival-curve representation without isolating the inlet effect. Preferred actions agree across the 15, 7.5 and 3.75\,m meshes on all 58 states.
+
+Finally, six DQN training runs paired one-step and eight-step targets across three training seeds at 180 episodes per run. Each variant faced the same 24 fresh held-out cases. The eight-step return increased mean vehicle-time by 395--1{,}187 vehicle-s per seed and recovered almost none of the preferred platoon switches. Longer targets include more actions from the exploratory behavior policy in this implementation. The experiment establishes that this specific target change performed worse on the tested cases. Numerical provenance and reproduction commands are in \texttt{INVESTIGATION.md}, section 9.
+
+
+\paragraph{Departure audit under inlet blockage.}
+The matched departure identity is \cref{eq:departures}.
+The inlet flux cancels from total mass because the source queue is counted. The numerical replay checks this identity to $10^{-9}$ vehicle-s for both minimizing schedules. In the high-demand same-density intervention, a four-second inlet cap raises keep-first cost from 405.34 to 450.44 vehicle-s, with switch-first cost fixed at 442.40. The first green discharge shifts from step 6 to 19 in the optimized keep branch; red starts at step 6 instead of 21 because the continuation switches earlier. The dry placement comparison changes discharge timing even without inlet arrivals. At moderate demand the metered reversal disappears when the horizon extends to 50\,s. A point-queue model with the known cap imposed on source admission preserves free-flow travel time for that admitted mass, but its congestion projection still predicts a positive gap of 53.60 vehicle-s on the high-demand reversal. This is a bounded negative test of the approximation.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{revision_inlet.pdf}
+\caption{Departure history differences between the two optimized first-action schedules. The discrete sum of each trace gives the corresponding switch-minus-keep cost gap. The curves show a dry relocation, a robust same-density inlet-cap reversal, and a horizon-sensitive moderate-demand case.}
+\end{figure}
+
+
+\FloatBarrier
+\section{Four-approach and observed-demand details}
+\label{app:four}
+
+Baselines were tuned on validation seeds 1101--1106 over all scenarios except the overload stress case. The selected settings, fixed 30\,s greens and pressure margins of 16 (sum) and 8 (largest approach), are interior to their grids. \Cref{tab:four} reports means over the 12 held-out seeds 2101--2112. All 252 held-out episodes satisfy the conflict, legality, green-length, clearance and 50\,s service checks, and mass residuals stay below $10^{-13}$ vehicles. In the overload case, the 45-vehicle entry-queue limit fails in 75\% of episodes under every policy, consistent with demand above capacity ($Y>1$).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Four-approach held-out costs (vehicle-seconds per 300\,s episode, mean of 12 paired seeds). $Y$ is the critical flow ratio. Sum and Max are pressure rules that weight a phase by the sum or the largest of its approaches. The last column is the paired difference between the Max rule and fixed time, with the number of seeds it wins.}
+\label{tab:four}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Scenario & Rates N, S, E, W (veh/s) & $Y$ & Fixed & Sum & Max & Max $-$ fixed\\
+\midrule
+Symmetric & 0.20 each & 0.71 & 7{,}069 & 7{,}434 & 7{,}262 & $+193$ (4/12)\\
+Unequal groups & 0.27, 0.27, 0.13, 0.13 & 0.71 & 9{,}270 & 7{,}233 & 6{,}990 & $-2{,}280$ (11/12)\\
+Within-NS imbalance & 0.30, 0.08, 0.19, 0.19 & 0.88 & 8{,}388 & 7{,}965 & 7{,}777 & $-612$ (10/12)\\
+Variable & random, 60\,s blocks & --- & 11{,}154 & 10{,}040 & 9{,}889 & $-1{,}265$ (11/12)\\
+Wave & random, sinusoidal & --- & 12{,}056 & 10{,}813 & 10{,}690 & $-1{,}366$ (12/12)\\
+Congested & 0.27, 0.25, 0.26, 0.24 & 0.95 & 12{,}684 & 12{,}507 & 12{,}593 & $-91$ (7/12)\\
+Overload (stress) & 0.40 each & 1.43 & 33{,}787 & 33{,}904 & 34{,}001 & $+213$ (5/12)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When the imbalance lay within one phase, the largest-approach rule's advantage over summed pressure was not resolved ($-188\pm277$ vehicle-seconds, 95\% normal interval; 8 of 12 seeds), although the heavy approach's mean maximum entry queue fell from 9.3 to 5.9 vehicles. Under independent Poisson arrivals, pressure-control phase traces diverge from the two-approach traces in all 36 seed--profile cases.
+
+\paragraph{Four-curve rule.} The comparison uses a 40\,s horizon, a one-second schedule grid and a $\pm1$ vehicle-second tie band. Its 52 states comprise 36 symmetric cases, 10 with imbalance within a phase and 6 with different arrival times on paired approaches; 3 are near ties. The gap error has mean 0.14 and maximum 4.00 vehicle-seconds, with different occupancy conventions and a reduced approximation to congested service. Within this panel, serving each phase to completion never changes the chosen action. A separately constructed reduced-model example shows that it can. There, complete service keeps ($+0.64$ vehicle-seconds) while optimized continuation switches ($-7.28$). The example uses instantaneous pulses of 10--12 vehicles, above the road capacity, so it is a property of the reduced optimization problem rather than a CTM-verified traffic case.
+
+\paragraph{NGSIM processing.} The window covers 2{,}060\,s of Lankershim Boulevard trajectories at intersection 2. Trips are split at gaps longer than 1\,s, and the first record inside the intersection zone serves as the stop-line proxy. Only through movements are kept; the historical lane-count normalization uses 3, 3, 1 and 2 lanes on N, S, E and W. The N detector sits 150\,m upstream. The S detector sits at 75\,m, because northbound trips leave the previous intersection's zone only about 77\,m upstream, so the S detector may reflect departures from the neighboring signal. No E or W trip is first observed beyond 150\,m, so their demand comes from discharge counts. Phase sequence, splits, clearance intervals and offset are unavailable from the current portal and are not imputed. Under a three-lane divisor, 570 south-approach cell snapshots exceed jam density; a four-lane sensitivity removes them, but lane continuity is unconfirmed, so the processed values are unchanged. The simulated mean maximum external entry queues (N/S: 2.67/2.18 vehicles) and observed maximum counts below 5\,mph (25/30 vehicles across lanes) are different quantities and cannot be used to estimate a queue error or bias. The former averages simulated maxima across 12 episodes; the latter is a maximum snapshot count within detector coverage. Only aggregate statistics are reported here. The source data are U.S.\ DOT/FHWA NGSIM trajectories licensed under CC BY-SA 3.0~\citep{ngsim2016}.
+
+\paragraph{Provenance.} The extension is on branch \path{feature/four-approach-ngsim-extension} of \url{https://github.com/sauravcodes-dotcom/Traffic_signal_CPS} at commit \texttt{fcbf4c4}, branched from the isolated snapshot \texttt{14373cb}. Results are under \path{outputs/extension/}, and the commands are in that branch's \path{docs/complex_intersection_notes.md} and \path{data/README.md}. The raw and fully processed NGSIM files are not in version control.
+
+\FloatBarrier
+\section{Reproducibility and scope of this revision}
+\label{app:repro}
+The isolated evidence is archived at commit \texttt{14373cb}, the corridor evidence through \texttt{2a454fe} and the four-approach evidence at \texttt{fcbf4c4} (\cref{app:four}). The class and corridor verifications recorded 36 and 58 passing tests; the four-approach branch reports 94. This revision reads saved artifacts and adds no scientific runs. \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} list the sources, an independent recomputation and the build commands.

@@ -1,6 +1,6 @@
 # Report evidence and build record
 
-[Final manuscript](final_report.pdf) · [LaTeX source](final_report.tex) · [Presentation outline](PRESENTATION_OUTLINE.md)
+[Final manuscript](final_report.pdf) · [LaTeX source](final_report.tex) · [Course-template version](final_report_csci513.pdf) ([source](final_report_csci513.tex)) · [Presentation outline](PRESENTATION_OUTLINE.md)
 
 **Final verified build (2026-12-09).** The checked-in PDF is built from the final source, which adds `82febe6`'s corrections to the NGSIM comparison, exactness claims, frozen-DQN corridor comparison and threshold substitution. The verification pass made only layout and figure-label fixes; it changed no scientific content or data. No simulations, evaluation rollouts or training were run.
 
@@ -12,6 +12,32 @@ The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 
 - appendices A–G fill pages 17–22.
 
 The corridor and four-approach sections each take under one page of text plus Figure 7.
+
+## Course-template version
+
+`final_report_csci513.tex` applies the instructors' LaTeX template to the verified manuscript. It uses the template's preamble, course header, title block, numbered headings, `plain` bibliography style and one file per section. The section files are in `csci513_sections/`, named as in the template.
+
+**What differs from `final_report.tex`:**
+- The template's section titles "Background / Preliminaries and Related Work" and "Methods / Algorithms".
+- The template's run-in labels on existing paragraphs: Motivation, Technical background, Prior approaches, System architecture, Novelty, Software framework, Integration details and Summary.
+- Two citations: `plain` cannot print author names through `\citet`, so they read "Wei et al.~[n]" and "Ault et al.~[n]".
+- Three Appendix F paths set with `\path` so they can break.
+- Reference style: `plain` sorts references alphabetically and does not print DOIs, except the NGSIM DOI, which is in its note.
+
+**What is the same:** every other sentence, number, figure, table and equation. Figure, table, equation, section and appendix numbers are unchanged, so the presentation outline applies to both versions.
+
+**Layout:**
+- `formal_reasoning.tex` is placed in Methods as §4.5. The template's guidance asks for formal reasoning throughout the report, not only at the end.
+- The template's `\usepackage{amsmath,amssymb}` does not compile after `newtxmath` (`\Bbbk` already defined). `amssymb` is omitted because `newtxmath` already provides its symbols, and `amsthm` is loaded before `newtxmath`.
+
+**Shared files:** figures, `references.bib` and the corridor and four-approach sections are used by both versions. All other section text is a copy, so an edit to it must be made in both versions.
+
+**Build:** from `report/`, run `latexmk -pdf -outdir=build final_report_csci513.tex`. It produces 20 pages:
+- the main text ends on page 12;
+- references fill pages 12–14;
+- appendices A–G fill pages 15–20.
+
+All pages were inspected; the LaTeX and BibTeX logs have no warnings or overfull boxes.
 
 ## Course requirements checked
 

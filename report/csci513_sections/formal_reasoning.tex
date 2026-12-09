@@ -1,0 +1,29 @@
+% Generated from report/final_report.tex for the CSCI 513 template version.
+\subsection{Formal reasoning and novelty}
+\label{sec:formal}
+
+Formal reasoning has three roles here. Proofs bound the plant and the signal for every controller and arrival sequence. Exact enumeration supplies a reference decision under a stated forecast. The two-plan derivation predicts that decision from physical quantities. Everything about the learned controller and closed-loop queues is empirical (\cref{tab:formal}).
+
+\begin{table}[!tb]
+\centering\small
+\caption{What each main claim rests on. Proofs hold for every legal controller and arrival sequence under the listed assumptions; the other rows are computations or estimates.}
+\label{tab:formal}
+\begin{tabular}{P{4.6cm}P{3.3cm}P{3.6cm}P{2.6cm}}
+\toprule
+Claim & Evidence & Assumptions & Where\\
+\midrule
+Densities stay in $[0,\rhoJ]$; queues stay nonnegative; mass is conserved & Proof (\cref{lem:ctm}) & CFL condition & \cref{app:formal}\\
+Free-flow mass moves one cell per step, so stop-line arrival times are exact & Proof (\cref{lem:transport}) & CFL number one; uncongested path & \cref{app:formal}\\
+A first-action cost gap equals a difference in cumulative exits & Algebraic identity; replay check to $10^{-9}$ & Common initial state and arrivals & \cref{eq:departures}, \cref{app:physicalchain}\\
+No conflicting greens; legal green and clearance lengths (R1, R2) & Proof (\cref{prop:safety}); independent trace audit & Automaton semantics & \cref{app:formal}\\
+Green indication within 50\,s (R3) & Proof (\cref{prop:service}) & Window $\ge 2L+\gmax$ & \cref{app:formal}\\
+No controller serves total demand above 0.498\,veh/s & Proof (\cref{prop:capacity}) & Constant Poisson demand & \cref{app:formal}\\
+Switching threshold $\tau^\star$ & Derivation; tested against CTM & Batch arrival, complete service, two plans & \cref{sec:mechanism,sec:rq3}\\
+CTM first-action reference & Exact enumeration & Deterministic forecast, 40\,s horizon & \cref{sec:planner}\\
+Closed-loop cost differences & Paired bootstrap estimate & 24 held-out streams & \cref{sec:rq1}\\
+Entry queues below 45 vehicles (R4) & Finite-trace monitor & Tested arrivals only & \cref{sec:rq1}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Novelty.} The traffic model, timed automaton, Double DQN, imitation learning and schedule enumeration are existing methods. The new elements are the two-plan threshold stated as a balance of exits, the matched-count test design, and the use of theory, planner, imitation and replay on common states to interpret one learned controller.

@@ -1,0 +1,115 @@
+\documentclass[11pt,letterpaper]{article}
+% CSCI 513 final-report template applied to report/final_report.tex.
+% Build from report/: latexmk -pdf -outdir=build final_report_csci513.tex
+% Section text is in csci513_sections/; figures, references.bib and the two extension
+% sections are shared with final_report.tex.
+
+% Page layout and typography to match the supplied report template.
+\usepackage[margin=0.9in,top=0.65in,bottom=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}  % this report's theorems; amsthm must precede newtxmath
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{graphicx}
+% The template's \usepackage{amsmath,amssymb} is omitted: amsmath is loaded above, and
+% newtxmath already provides the amssymb symbols (loading both is an error).
+\usepackage{booktabs}
+\usepackage{url}
+
+% Additional packages used by this report.
+\usepackage{array,placeins}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage[numbers,sort&compress]{natbib}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setstretch{1.04}
+\setlist{nosep,leftmargin=*}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.35em}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.25em}
+% Run-in paragraph labels (Motivation., Problem statement., ...) as in the template.
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.2em}{0.5em}
+
+% Repeated course header and centered page number.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}\\
+Instructional team: Jyo Deshmukh, Nick Zhao, Chenyu Zhou}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{26pt}
+\setlength{\headsep}{18pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[L]{\small\textbf{CSCI 513: Autonomous Cyber-Physical Systems}\\
+  Instructional team: Jyo Deshmukh, Nick Zhao, Chenyu Zhou}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \fancyfoot[C]{\thepage}
+}
+
+% Report-specific settings and notation (as in report/final_report.tex).
+\graphicspath{{figures/}}
+\hypersetup{
+  pdftitle={When Should a Traffic Signal Switch? Physics and Learning at an Isolated Intersection},
+  pdfauthor={Hao Cheng and Saurav Sharma}
+}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\providecommand{\doi}[1]{doi:~\nolinkurl{#1}}
+\Urlmuskip=0mu plus 1mu  % let long URLs and paths stretch at break points
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\rhoJ}{\rho_{\mathrm{J}}}
+\newcommand{\rhoc}{\rho_{\mathrm{c}}}
+\newcommand{\gmin}{g_{\min}}
+\newcommand{\gmax}{g_{\max}}
+\newcommand{\tstar}{\tau^{\star}}
+\newcommand{\vf}{v_{\mathrm{f}}}
+\newcommand{\Jref}{J_{\mathrm{ref}}}
+
+\newcommand{\ReportTitle}{When Should a Traffic Signal Switch?\\Physics and Learning at an Isolated Intersection}
+\newcommand{\ReportAuthors}{Hao Cheng, Saurav Sharma}
+
+\begin{document}
+
+\vspace*{0.55em}
+{\itshape Final Project Report}\par
+\vspace{0.8em}
+\begin{center}
+  {\LARGE\bfseries \ReportTitle\par}
+  \vspace{0.45em}
+  {\large \ReportAuthors\par}
+\end{center}
+\vspace{0.35em}
+
+\input{csci513_sections/abstract}
+\input{csci513_sections/introduction}
+\input{csci513_sections/background_related_work}
+\input{csci513_sections/solution_overview}
+\input{csci513_sections/methods_algorithms}  % includes formal_reasoning (Section 4.5)
+\input{csci513_sections/implementation}
+\input{csci513_sections/experimental_results}
+\input{csci513_sections/conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\input{csci513_sections/appendix}
+
+\end{document}
