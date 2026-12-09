@@ -1,15 +1,15 @@
 # Report evidence and build record
 
-[Previously compiled manuscript](final_report.pdf) · [Updated LaTeX source](final_report.tex) · [Presentation outline](PRESENTATION_OUTLINE.md)
+[Final manuscript](final_report.pdf) · [LaTeX source](final_report.tex) · [Presentation outline](PRESENTATION_OUTLINE.md)
 
-**Final source correction pass (2026-12-09): rebuild pending.** The committed PDF is still the build from `e1a0d4c`. The source now qualifies the NGSIM queue comparison and exactness claims, includes the same-stream frozen-DQN transfer comparison, and adds the threshold substitution. No scientific runs or data changes. Build and visually inspect before submission; then update this status and page counts.
+**Final verified build (2026-12-09).** The checked-in PDF is built from the final source, which adds `82febe6`'s corrections to the NGSIM comparison, exactness claims, frozen-DQN corridor comparison and threshold substitution. The verification pass made only layout and figure-label fixes; it changed no scientific content or data. No simulations, evaluation rollouts or training were run.
 
 The isolated evidence is archived on `class-project` at `14373cb`. The corridor results are archived through `2a454fe` on the research branch. The four-approach and NGSIM results are on the teammate's branch `feature/four-approach-ngsim-extension` of `sauravcodes-dotcom/Traffic_signal_CPS` at `fcbf4c4`. They are cited there, not copied into this repository.
 
-The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. The previous compiled PDF at `e1a0d4c` has 23 pages:
+The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. The final PDF has 22 pages:
 - the main text and conclusion end on page 13;
 - references fill pages 13–16;
-- appendices A–G fill pages 17–23.
+- appendices A–G fill pages 17–22.
 
 The corridor and four-approach sections each take under one page of text plus Figure 7.
 
@@ -30,7 +30,7 @@ The rubric revision maps the template's named items as follows:
 
 | Report item | Archived evidence and check |
 | --- | --- |
-| Figure 1 and signal parameters | `outputs/final/experiment_config.json`, and the flux and automaton in `traffic_cps/core.py`. Figure 1 is conceptual geometry and a plot of the specified triangular flux. The road capacity and the separate outlet limit are distinguished. |
+| Figure 1 and signal parameters | `outputs/final/experiment_config.json`, and the flux and automaton in `traffic_cps/core.py`. Figure 1 is conceptual geometry and a plot of the specified triangular flux. The road capacity (0.5625 veh/s, the peak) and the separate outlet limit (μ = 0.56 veh/s, the dotted line) are labeled separately. |
 | Figures 2 and 3 | The feedback diagram follows the interfaces in `core.py` and `rl.py`. The analytical service schedule is drawn at the stated illustrative values. Its times follow the two legal complete-service plans, with 5 s clearance and the minimum B green. |
 | Table 2 (closed-loop performance) and finite-trace checks | `outputs/final/episode_metrics.csv`, `paired_bootstrap.json`, `baseline_validation.csv`, `experiment_config.json` and `stress_results.csv`. Pair by profile and seed. Rechecked 72 snapshot rows, means, differences, wins and paired intervals. The 12.9% and 3.1% are relative to their respective baseline means. |
 | Figure 4 and the opening count-preserving reversal | `outputs/investigation/final_diagnostics/{landscape,boundaries,metrics}.csv`. Rechecked the +8/−4 veh-s CTM pair, six observed crossovers, threshold errors, and same-plan error (1.98 mean, 4.00 maximum veh-s). Keep wins numerical ties. Full optimized CTM and the same rounded candidate plans are distinct references. |
@@ -42,7 +42,7 @@ The rubric revision maps the template's named items as follows:
 | Table 1 (what each claim rests on) | Appendix A propositions and lemmas; Equation (4) replay check in `final_diagnostics/inlet_audit.csv`; the remaining rows cite the sections listed. |
 | Corridor comparator (§6.4) | `research_physics_credit/diagnostics/heldout.csv`: derived/minus-B2 averages 11,022.75 veh-s, archived local/local 10,915.51 (+107), and ADB 10,557.43 (+465). Frozen isolated DQN 12,422.29 and fixed timing 11,659.06 on the same 36 streams. |
 | §6.5 and Appendix F (four approaches, NGSIM) | Teammate branch at `fcbf4c4`, all under `outputs/extension/`:<br>• `four_approach/equivalence.csv`: 6/6 deterministic ratios equal 2 with identical traces; Poisson means 2.087 (fixed) and 2.229 (pressure).<br>• `four_approach/episode_metrics.csv` and `summary.csv`: Table 3, paired differences and win counts, 252 safe episodes, overload violations 75% per policy.<br>• `four_approach_arrival/cases.csv` and `summary.json`: 52/52 actions, 3 near ties, MAE 0.138, maximum 4.00, the +0.64/−7.28 reduced counterexample.<br>• `four_approach_ngsim/summary.csv`: fixed time 13,035.83 vs pressure 13,427.60/13,429.39 veh-s; N/S mean maximum entry queues 2.67/2.18.<br>• `ngsim_lankershim_int2/metadata.json`: crossings 731/609/29/57, 2,060 s window, lanes 3/3/1/2, S detector at 75 m, E/W from discharge.<br>• Observed queues (25/30) and the critical flow ratio of about 0.25: the branch's `data/README.md` §5, not recomputed because the raw data are outside Git.<br>• Source citation: DOI 10.21949/1504477, CC BY-SA 3.0. |
-| Appendices | Original seed evidence is in `outputs/investigation/seed_study/`, count-only studies in `bellman/`, spatial and regime studies in `spatial_value/`, `arrival_rule/` and `regime/`, and boundary checks in `section9_evidence/`. The inlet section uses `final_diagnostics/{inlet_audit,inlet_trajectories}.csv`. The archived appendix figures were reused. |
+| Appendices | Original seed evidence is in `outputs/investigation/seed_study/`, count-only studies in `bellman/`, spatial and regime studies in `spatial_value/`, `arrival_rule/` and `regime/`, and boundary checks in `section9_evidence/`. The inlet section uses `final_diagnostics/{inlet_audit,inlet_trajectories}.csv`. Figures 8 and 9 are the archived appendix figures. Figure 10 (`revision_inlet.pdf`) redraws the archived `inlet_departures.pdf` from `inlet_trajectories.csv` with an unclipped axis label. The script asserts that each trace sums to its `inlet_audit.csv` CTM gap. |
 
 The occupancy cost includes road travel and vehicles waiting upstream. It is not pure stopped delay. Comparisons across lengths subtract the matched permanent-green cost before dividing by mean arrivals. The original reference test suite recorded 36 passes. The later corridor suite recorded 58 passes. These are historical, and no test simulations, evaluation rollouts or training jobs were started for this revision.
 
@@ -65,4 +65,14 @@ python -I report/review_checks/own_check.py .
 python -I report/review_checks/teammate_check.py <checkout of fcbf4c4>
 ```
 
-The script rechecks numerical claims from the saved rows and writes the six vector `revision_*.pdf` figures. The architecture diagram is drawn in LaTeX. All 14 archived snapshot hashes matched. The checked-in PDF is the previously reviewed build from `e1a0d4c`, not the final corrected source. All pages were rasterized for a page-by-page layout check, with targeted inspection of the seven main figures; the final LaTeX log has no unresolved references, bibliography warnings or overfull boxes.
+The script rechecks numerical claims from the saved rows and writes the seven vector `revision_*.pdf` figures. The architecture diagram is drawn in LaTeX.
+
+Final verification, 9 December 2026, on `82febe6` plus the layout fixes:
+- All 14 archived snapshot hashes matched. Both review scripts reran against the archive and `fcbf4c4`.
+- The new numbers in `82febe6` were recomputed from the saved rows and are now asserted by the figure script:
+  - corridor costs on the 36 common streams (identical arrival hashes per case): frozen isolated DQN 12,422.29, fixed timing 11,659.06, best new variant 11,022.75, local RL 10,915.51, ADB 10,557.43 veh-s;
+  - free-flow arrival-curve and ADB gap error of at most 5.7×10⁻¹⁴ veh-s on the 49-state panel;
+  - the 3.62 s threshold substitution.
+- The NGSIM wording was checked against the teammate's `summary.csv` (12 episodes per policy) and `data/README.md` (snapshot maxima within detector distance); the 13,036 vs 13,430 case uses the 60 s smoothed demand.
+- Figures 1 and 3 and the new Figure 10 changed only in labels and layout. The theory, switching, returns and corridor figures are byte-identical.
+- All 22 pages were rasterized and inspected. The final LaTeX and BibTeX logs have no warnings, undefined references or overfull boxes.

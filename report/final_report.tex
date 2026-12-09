@@ -105,7 +105,8 @@ The first term describes light traffic traveling at free-flow speed $\vf$. The s
 \centering
 \begin{tikzpicture}[
   box/.style={draw,rounded corners=2pt,align=center,font=\small,
-              text width=3.6cm,minimum height=1.0cm,inner sep=3pt},
+              text width=3.9cm,minimum height=1.0cm,inner sep=3pt,
+              execute at begin node={\hyphenpenalty=10000\relax}},
   arr/.style={-{Stealth[length=2mm]},thick},
   line/.style={font=\scriptsize,align=center}]
 \node[box,fill=orange!10] (controller) at (0,2.25) {Controller\\chooses keep or switch};
@@ -445,7 +446,7 @@ The matched departure identity is \cref{eq:departures}.
 The inlet flux cancels from total mass because the source queue is counted. The numerical replay checks this identity to $10^{-9}$ vehicle-s for both minimizing schedules. In the high-demand same-density intervention, a four-second inlet cap raises keep-first cost from 405.34 to 450.44 vehicle-s, with switch-first cost fixed at 442.40. The first green discharge shifts from step 6 to 19 in the optimized keep branch; red starts at step 6 instead of 21 because the continuation switches earlier. The dry placement comparison changes discharge timing even without inlet arrivals. At moderate demand the metered reversal disappears when the horizon extends to 50\,s. A point-queue model with the known cap imposed on source admission preserves free-flow travel time for that admitted mass, but its congestion projection still predicts a positive gap of 53.60 vehicle-s on the high-demand reversal. This is a bounded negative test of the approximation.
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{inlet_departures.pdf}
+\includegraphics[width=\linewidth]{revision_inlet.pdf}
 \caption{Departure history differences between the two optimized first-action schedules. The discrete sum of each trace gives the corresponding switch-minus-keep cost gap. The curves show a dry relocation, a robust same-density inlet-cap reversal, and a horizon-sensitive moderate-demand case.}
 \end{figure}
 
@@ -487,15 +488,6 @@ When the imbalance lay within one phase, the largest-approach rule's advantage o
 \FloatBarrier
 \section{Reproducibility and scope of this revision}
 \label{app:repro}
-The archived isolated evidence is preserved at commit \texttt{14373cb} and the corridor evidence through \texttt{2a454fe}; the four-approach evidence is at \texttt{fcbf4c4} (\cref{app:four}). The original class verification recorded 36 tests and the later corridor verification 58; the four-approach branch reports 94 repository tests. This editorial revision reads saved artifacts and regenerates report figures. It does not add scientific runs. Repository files \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} give the exact sources, an independent recomputation of the main quantities, and the commands. The following build uses the project Python environment and LaTeX.
-
-{\small
-\begin{verbatim}
-python report/make_revision_figures.py
-cd report
-latexmk -pdf -interaction=nonstopmode -halt-on-error \
-        -outdir=build final_report.tex
-\end{verbatim}
-}
+The isolated evidence is archived at commit \texttt{14373cb}, the corridor evidence through \texttt{2a454fe} and the four-approach evidence at \texttt{fcbf4c4} (\cref{app:four}). The class and corridor verifications recorded 36 and 58 passing tests; the four-approach branch reports 94. This revision reads saved artifacts and adds no scientific runs. \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} list the sources, an independent recomputation and the build commands.
 
 \end{document}

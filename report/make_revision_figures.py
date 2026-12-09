@@ -5,7 +5,7 @@ import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import SymLogNorm
+from matplotlib.colors import SymLogNorm, to_rgb
 from matplotlib.patches import FancyArrowPatch, Rectangle
 import numpy as np
 import pandas as pd
@@ -39,7 +39,7 @@ def setup(config):
     fig, axes = plt.subplots(1, 2, figsize=(7.75, 2.55), layout="constrained",
                              gridspec_kw={"width_ratios": (1.36, 1.)})
     ax, flux = axes
-    ax.set(xlim=(0, 12), ylim=(0.1, 3.6))
+    ax.set(xlim=(-.4, 12), ylim=(0.1, 3.6))
     ax.axis("off")
     title(ax, "A", "Two conflicting approaches")
     for y, name, color in ((2.3, "A", BLUE), (1.2, "B", RUST)):
@@ -49,8 +49,8 @@ def setup(config):
         ax.plot([2.1, 8.1], [y-.19]*2, color=color, lw=.75)
         ax.plot([2.1, 8.1], [y+.19]*2, color=color, lw=.75)
         ax.plot([8.1, 8.1], [y-.24, y+.24], color=color, lw=3.)
-        ax.text(.1, y, f"{name}: queue", ha="left", va="center", color=color)
-        arrow(ax, (1.45,y), (2.08,y), color)
+        ax.text(-.4, y, f"{name}: queue", ha="left", va="center", color=color)
+        arrow(ax, (1.55,y), (2.08,y), color)
         arrow(ax, (8.18,y), (9.1,y), color)
     ax.add_patch(Rectangle((9.1, .83), 2.5, 1.83, facecolor="white", edgecolor=".6"))
     ax.text(10.35, 1.75, "Signal\nsets outlet\nflow", ha="center", va="center")
@@ -67,7 +67,7 @@ def setup(config):
     flux.plot([critical,jam], [capacity,0], color=RUST, lw=2)
     flux.axhline(config["saturation_rate"], color=GRAY, lw=.8, ls=":")
     flux.scatter(critical,capacity,color=GRAY,s=16)
-    flux.text(.108, .60, "road capacity", ha="center", size=8)
+    flux.text(.108, .60, "outlet limit $\\mu$ = 0.56", ha="center", size=8, color=GRAY)
     flux.text(.026,.23,"free flow\n15 m/s",ha="left",color=BLUE,size=8.3)
     flux.text(.113,.36,"congested\nbackward wave\n5 m/s",ha="center",color=RUST,size=8.3)
     flux.set(xlim=(0,.153),ylim=(0,.67),xticks=[0,.0375,.15],yticks=[0,.25,.5625],
@@ -84,19 +84,23 @@ def timeline():
     fig, ax = plt.subplots(figsize=(7.75, 2.18),layout="constrained")
     for y, intervals in (
             (1, [(0,tau,"Hold A",BLUE,.20),(tau,a_end,"Serve A",BLUE,.87),
-                 (a_end,a_end+lost,"3 s   2 s",GRAY,.17),
+                 (a_end,a_end+lost,"split",GRAY,.17),
                  (a_end+lost,a_end+lost+b/mu,"Serve B",RUST,.88)]),
-            (0, [(0,lost,"3 s   2 s",GRAY,.17),(lost,lost+b/mu,"Serve B",RUST,.88),
+            (0, [(0,lost,"split",GRAY,.17),(lost,lost+b/mu,"Serve B",RUST,.88),
                  (lost+b/mu,lost+b_green,"",RUST,.15),
                  (lost+b_green,2*lost+b_green,"Clearance",GRAY,.17),
                  (2*lost+b_green,2*lost+b_green+a/mu,"Serve A",BLUE,.87)])):
         for lo, hi, label, color, alpha in intervals:
-            ax.barh(y,hi-lo,left=lo,height=.43,color=color,alpha=alpha,edgecolor="white")
-            if label:
+            face=tuple(alpha*c+1-alpha for c in to_rgb(color))  # opaque tint hides the guide line
+            ax.barh(y,hi-lo,left=lo,height=.43,color=face,edgecolor="white",zorder=1)
+            if label=="split":  # 3 s yellow, then 2 s all-red, each labeled in its own part
+                for x, part in ((lo+1.5,"3 s"),(lo+4,"2 s")):
+                    ax.text(x,y,part,ha="center",va="center",color="#1f252a",size=8.1)
+            elif label:
                 ax.text((lo+hi)/2,y,label,ha="center",va="center",
                         color="white" if alpha>.5 else "#1f252a",size=8.1)
     ax.axvline(tau, color=BLUE, lw=1, ls=":", zorder=0)
-    ax.text(tau,1.42,"A batch arrives",ha="center",color=BLUE,size=8.2)
+    ax.text(tau+.15,1.42,"A batch arrives",ha="left",color=BLUE,size=8.2)
     # Mark the yellow/all-red split on the two first clearances.
     for y, start in ((1,a_end),(0,0)):
         ax.vlines(start+3,y-.20,y+.20,color=GRAY,lw=.7)
@@ -241,6 +245,31 @@ def corridor():
     write(fig,"revision_corridor")
 
 
+def inlet_departures():
+    """Redraw the archived Appendix E departure differences with an unclipped axis label."""
+    detail=pd.read_csv(ISOLATED/"inlet_trajectories.csv")
+    audit_rows=pd.read_csv(ISOLATED/"inlet_audit.csv").set_index(["demand","horizon","view"])
+    fig, axes=plt.subplots(1,3,figsize=(7.75,2.3),layout="constrained")
+    for ax, (demand, horizon, intervention, heading) in zip(axes, (
+            ("dry",40,"blocked","(a) Dry placement"),
+            ("high",40,"metered","(b) High demand"),
+            ("moderate",50,"metered","(c) Moderate demand, 50 s"))):
+        chunk=detail.query("demand == @demand and horizon == @horizon")
+        for view, color in (("open",BLUE),(intervention,RUST)):
+            departed=(chunk[chunk.view==view].groupby(["first","t"]).departed_before.sum()
+                      .unstack("first"))
+            difference=departed[0]-departed[1]
+            # Equation (4) with dt = 1 s: the summed difference is the switch-minus-keep gap.
+            assert abs(difference.sum()-audit_rows.at[(demand,horizon,view),"ctm_gap"])<1e-8
+            ax.step(difference.index,difference,where="post",color=color,lw=1.4,label=view)
+        ax.axhline(0,color=".55",lw=.7)
+        ax.set(xlabel="Time from decision [s]")
+        ax.set_title(heading,loc="left",fontsize=9.5)
+        ax.legend(frameon=False,fontsize=7.8,loc="upper right")
+    axes[0].set_ylabel("Keep $-$ switch\ndepartures [veh]")
+    write(fig,"revision_inlet")
+
+
 def audit(independent, full_landscape):
     """Recompute the quoted headline quantities from the immutable evidence."""
     expected = {
@@ -338,6 +367,13 @@ def audit(independent, full_landscape):
     assert best==average.derived_relevant
     assert round(best-average.archive_local_local)==107 and round(best-average.adb_j1)==465
     assert len(credit.case.unique())==36
+    assert (credit.groupby("case").arrival_sha256.nunique()==1).all()  # common streams
+    assert [round(average[name]) for name in ("original_dqn","fixed_j1","derived_relevant",
+                                              "archive_local_local","adb_j1")]==[12422,11659,11023,10916,10557]
+    # Section 6.2: free-flow arrival-curve gaps and the opening-example threshold.
+    for column in ("adb_gap","arrival_gap"):
+        assert (independent[column]-independent.ctm_gap).abs().max()<6e-14
+    assert round(2/6*(10+max(8-4/.56,0)),2)==3.62
     partial=pd.read_csv(CREDIT/"continuations.csv")
     partial=partial.query("case.str.startswith('archived') and forced_first == greedy_first").copy()
     optimum=partial.query("policy == 'ctm_undiscounted'").set_index("case").network_cost
@@ -359,6 +395,7 @@ def main():
     switching(independent)
     independent_returns()
     corridor()
+    inlet_departures()
 
 
 if __name__=="__main__":

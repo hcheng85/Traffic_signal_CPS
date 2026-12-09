@@ -1,8 +1,35 @@
 # Traffic Signal CPS handoff
 
+## Final verification and build — 2026-12-09 (submission review)
+
+**Status:** the verification requested after `82febe6` is complete. `report/final_report.pdf` is now built from the final source: 22 pages, main text and conclusion ending on page 13. The build record is `report/RESULTS.md`.
+
+**Checks:**
+- All 14 snapshot hashes match.
+- Both review scripts reran.
+- The new numbers in `82febe6` were recomputed from archived rows and added to the figure-script audit.
+- All pages were inspected.
+- The LaTeX and BibTeX logs have no warnings.
+- No experiments, training or code merges were run.
+
+**Fixes in this pass:**
+- Figures 1 and 3 had labels overlapping or crossed by lines. Figure 1's dotted line is the outlet limit μ, not road capacity, and is now labeled as such.
+- Figure 2's box text was hyphenated.
+- Figure 10 is redrawn from the archived CSV to show its clipped axis label.
+- The NGSIM reference now prints its DOI.
+- Appendix G no longer spills onto a near-empty page; its build commands now point to `RESULTS.md`.
+- The presentation outline matches the final wording.
+
+**Next action (owners):**
+- Both authors approve the author line, the team-contributions paragraph and §6.5.
+- Decide whether to add a generative-AI disclosure.
+- Rehearse the ten-slide outline.
+- Submit `report/final_report.pdf` from this branch.
+- No research or merge work remains for the class report.
+
 ## Final editorial correction pass — 2026-12-09
 
-Source corrections are applied on `class-report/final-revision` only. No further experiments. The PDF remains the earlier `e1a0d4c` build: pull this branch, run the documented archived-data checks and LaTeX build in `report/RESULTS.md`, visually inspect all pages, replace `report/final_report.pdf` with the rebuilt PDF and update the page count/build record. Confirm both authors approve attribution and team contributions, check course AI-disclosure requirements, and rehearse the updated ten-slide outline. Do not submit the stale PDF. Stop after these final checks; no research or code merge is needed.
+Source corrections in `82febe6`, applied on `class-report/final-revision` only. The PDF rebuild and page inspection noted here as pending were completed in the section above.
 
 ## Independent review and rubric revision — 2026-12-09
 

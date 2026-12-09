@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-09 — Final verification and PDF build
+
+- Verified the 14 snapshot hashes and reran both review scripts. Recomputed the new `82febe6` values from archived rows; `report/make_revision_figures.py` now asserts them. These are the same-stream corridor costs, the arrival-curve gap error and the 3.62 s substitution.
+- Layout and label fixes only:
+  - Figure 1: queue labels no longer overlap the arrows, and the dotted outlet line is labeled μ = 0.56 instead of road capacity.
+  - Figure 2: the boxes no longer hyphenate.
+  - Figure 3: the 3 s/2 s clearance labels are separated, and the arrival line no longer crosses text.
+  - Figure 10 (`revision_inlet.pdf`) is redrawn from `inlet_trajectories.csv` with an unclipped axis label, and asserts the departure identity. The archived `inlet_departures.pdf` is retained.
+  - The NGSIM reference prints its DOI.
+  - Appendix G is condensed.
+- Aligned three presentation-outline statements with the final wording.
+- Rebuilt `report/final_report.pdf`: 22 pages, with no LaTeX or BibTeX warnings, and all pages inspected. Updated `report/RESULTS.md` and `HANDOFF.md`. No simulations or training.
+
 ## 2026-12-09 — Final scientific wording and transfer comparison
 
 - Distinguish NGSIM multilane observed slow-vehicle counts from simulated external entry queues; do not infer a queue-error factor or attribute congestion causally.
