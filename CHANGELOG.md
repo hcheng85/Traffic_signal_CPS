@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09 — Final scientific wording and transfer comparison
+
+- Distinguish NGSIM multilane observed slow-vehicle counts from simulated external entry queues; do not infer a queue-error factor or attribute congestion causally.
+- Qualify exactness, near-boundary discrepancies and parallel complete-service duration; add the 3.62 s threshold substitution.
+- Report same-stream frozen isolated DQN transfer cost and comparators in the corridor section and presentation outline.
+- Preserve archived outputs, figures, authorship and scientific implementation. LaTeX source and documentation updated; PDF rebuild and page inspection pending in the complete local checkout.
+
 ## 2026-12-09 — Independent review and rubric revision of the CSCI 513 report
 
 - Added `report/INDEPENDENT_REVIEW.md`, a read-only assessment of the isolated, corridor and teammate four-approach/NGSIM work, with recomputation scripts in `report/review_checks/`. Every headline number reproduced from archived rows.

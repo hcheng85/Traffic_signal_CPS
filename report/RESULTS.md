@@ -1,10 +1,12 @@
 # Report evidence and build record
 
-[Final manuscript](final_report.pdf) · [LaTeX source](final_report.tex) · [Presentation outline](PRESENTATION_OUTLINE.md)
+[Previously compiled manuscript](final_report.pdf) · [Updated LaTeX source](final_report.tex) · [Presentation outline](PRESENTATION_OUTLINE.md)
+
+**Final source correction pass (2026-12-09): rebuild pending.** The committed PDF is still the build from `e1a0d4c`. The source now qualifies the NGSIM queue comparison and exactness claims, includes the same-stream frozen-DQN transfer comparison, and adds the threshold substitution. No scientific runs or data changes. Build and visually inspect before submission; then update this status and page counts.
 
 The isolated evidence is archived on `class-project` at `14373cb`. The corridor results are archived through `2a454fe` on the research branch. The four-approach and NGSIM results are on the teammate's branch `feature/four-approach-ngsim-extension` of `sauravcodes-dotcom/Traffic_signal_CPS` at `fcbf4c4`. They are cited there, not copied into this repository.
 
-The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. The current PDF has 23 pages:
+The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. The previous compiled PDF at `e1a0d4c` has 23 pages:
 - the main text and conclusion end on page 13;
 - references fill pages 13–16;
 - appendices A–G fill pages 17–23.
@@ -38,7 +40,7 @@ The rubric revision maps the template's named items as follows:
 | Base rates and checkpoint spread (§6.3) | `landscape.csv` and `policy_actions.csv`. The DQN switches in 3/49 independent states and matches 1/23 CTM switches. Never switching agrees in 26/49 states, and in 30/32 visited states. The rate-masked checkpoints `rate_free_513–515` agree in 24/24/37 states with switch rates 0.08/0.59/0.86. Their closed-loop means (4,742/4,448/4,674 veh-s) are below pressure (4,939) in `seed_study/episodes.csv`. |
 | Two-plan misses and panel scope (§6.2) | `landscape.csv`: the misses are $n_B=3$, $\tau=5$ ($\tau^\star=5.057$; theory +0.29, CTM −1.0) and $n_B=8$, $\tau=2$ ($\tau^\star=2.000$, a tie resolved as keep; CTM −2.0). The archived panel has age 8, A masses 1 and 3, and B masses 2, 4 and 8, with 42/42 theory agreement. |
 | Table 1 (what each claim rests on) | Appendix A propositions and lemmas; Equation (4) replay check in `final_diagnostics/inlet_audit.csv`; the remaining rows cite the sections listed. |
-| Corridor comparator (§6.4) | `research_physics_credit/diagnostics/heldout.csv`: derived/minus-B2 averages 11,022.75 veh-s, archived local/local 10,915.51 (+107), and ADB 10,557.43 (+465). |
+| Corridor comparator (§6.4) | `research_physics_credit/diagnostics/heldout.csv`: derived/minus-B2 averages 11,022.75 veh-s, archived local/local 10,915.51 (+107), and ADB 10,557.43 (+465). Frozen isolated DQN 12,422.29 and fixed timing 11,659.06 on the same 36 streams. |
 | §6.5 and Appendix F (four approaches, NGSIM) | Teammate branch at `fcbf4c4`, all under `outputs/extension/`:<br>• `four_approach/equivalence.csv`: 6/6 deterministic ratios equal 2 with identical traces; Poisson means 2.087 (fixed) and 2.229 (pressure).<br>• `four_approach/episode_metrics.csv` and `summary.csv`: Table 3, paired differences and win counts, 252 safe episodes, overload violations 75% per policy.<br>• `four_approach_arrival/cases.csv` and `summary.json`: 52/52 actions, 3 near ties, MAE 0.138, maximum 4.00, the +0.64/−7.28 reduced counterexample.<br>• `four_approach_ngsim/summary.csv`: fixed time 13,035.83 vs pressure 13,427.60/13,429.39 veh-s; N/S mean maximum entry queues 2.67/2.18.<br>• `ngsim_lankershim_int2/metadata.json`: crossings 731/609/29/57, 2,060 s window, lanes 3/3/1/2, S detector at 75 m, E/W from discharge.<br>• Observed queues (25/30) and the critical flow ratio of about 0.25: the branch's `data/README.md` §5, not recomputed because the raw data are outside Git.<br>• Source citation: DOI 10.21949/1504477, CC BY-SA 3.0. |
 | Appendices | Original seed evidence is in `outputs/investigation/seed_study/`, count-only studies in `bellman/`, spatial and regime studies in `spatial_value/`, `arrival_rule/` and `regime/`, and boundary checks in `section9_evidence/`. The inlet section uses `final_diagnostics/{inlet_audit,inlet_trajectories}.csv`. The archived appendix figures were reused. |
 
@@ -63,4 +65,4 @@ python -I report/review_checks/own_check.py .
 python -I report/review_checks/teammate_check.py <checkout of fcbf4c4>
 ```
 
-The script rechecks numerical claims from the saved rows and writes the six vector `revision_*.pdf` figures. The architecture diagram is drawn in LaTeX. All 14 archived snapshot hashes matched. The checked-in PDF is the reviewed build. All pages were rasterized for a page-by-page layout check, with targeted inspection of the seven main figures; the final LaTeX log has no unresolved references, bibliography warnings or overfull boxes.
+The script rechecks numerical claims from the saved rows and writes the six vector `revision_*.pdf` figures. The architecture diagram is drawn in LaTeX. All 14 archived snapshot hashes matched. The checked-in PDF is the previously reviewed build from `e1a0d4c`, not the final corrected source. All pages were rasterized for a page-by-page layout check, with targeted inspection of the seven main figures; the final LaTeX log has no unresolved references, bibliography warnings or overfull boxes.

@@ -1,5 +1,9 @@
 # Traffic Signal CPS handoff
 
+## Final editorial correction pass — 2026-12-09
+
+Source corrections are applied on `class-report/final-revision` only. No further experiments. The PDF remains the earlier `e1a0d4c` build: pull this branch, run the documented archived-data checks and LaTeX build in `report/RESULTS.md`, visually inspect all pages, replace `report/final_report.pdf` with the rebuilt PDF and update the page count/build record. Confirm both authors approve attribution and team contributions, check course AI-disclosure requirements, and rehearse the updated ten-slide outline. Do not submit the stale PDF. Stop after these final checks; no research or code merge is needed.
+
 ## Independent review and rubric revision — 2026-12-09
 
 - **Branch.** Started from the clean `class-report/final-revision` at `e0b39b0`; changes are confined to this branch.
