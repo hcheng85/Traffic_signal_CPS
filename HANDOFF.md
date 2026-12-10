@@ -1,5 +1,31 @@
 # Traffic Signal CPS handoff
 
+## Formal-verification addition — 2026-12-09
+
+**Status:** both report versions now include the bounded formal-verification results from `AbhinavSurendra/Traffic_signal_CPS`, branch `formal-methods-verification`, commit `06ce6bb`. The fork is cited (`surendra2026formal`), not merged or copied. Where the text is:
+- §4.5 has a new *Solver checks* paragraph.
+- Table 1 has two new rows and two extended rows.
+- §6.1 has a new *Bounded proofs for the frozen controller* paragraph.
+- Appendix A has four new paragraphs and a new Table 3, so the four-approach table is now Table 4.
+- The abstract, contributions, conclusion and Appendix G each have a short addition.
+
+The fork's ramp-metering study gets one conclusion sentence only, because its freeway mainline is not modeled. PDFs: `report/final_report.pdf` (24 pages) and `report/final_report_csci513.pdf` (22 pages), both with clean logs and the changed pages inspected.
+
+**Verification:** `report/review_checks/formal_extension_check.py` (output `formal_extension_check.json`) checks the fork against our code and checkpoint:
+- the checkpoint hash matches;
+- all 14 SMT queries re-solve with Z3 4.16.0;
+- the three corner traces match;
+- the DQN keeps throughout 9,000 sampled runs;
+- all 23 legal schedules from the congested corner overflow, so no controller can meet R4 there;
+- the certificate rows match our simulator.
+
+It runs deterministic replays only, with no training and no new scenarios. The fork's cluster files contain only placeholders.
+
+**Next action (owner):**
+- Edit the author line and the team-contributions paragraph for A. Surendra. The author line was left unchanged at the owner's request, and the text currently credits him by name and citation. Confirm the spelling "Abhinav Surendra" against his preferred name.
+- If his work is added to the generative-AI disclosure, note that four of the fork's five commits are authored as an AI coding assistant.
+- Apply any further wording change to both report versions.
+
 ## Course-template version — 2026-12-09
 
 `report/final_report_csci513.tex` (PDF `report/final_report_csci513.pdf`, 20 pages) applies the CSCI 513 LaTeX template to the verified manuscript. Its section files are in `report/csci513_sections/`. The scientific text and numbering are unchanged; `report/RESULTS.md` lists the differences. `final_report.tex` and its PDF are retained unchanged.

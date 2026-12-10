@@ -1,0 +1,195 @@
+{
+ "fork_commit_expected": "06ce6bb",
+ "fork_branch": "formal-methods-verification",
+ "checkpoint_sha256": "ae3349f29a6552367791da3bdb68a5bc1626a7a159637ad6853b160f0ad280b0",
+ "archived": {
+  "ctm_and_kernel_queries": {
+   "ctm_invariant": "unsat",
+   "ctm_mass": "unsat",
+   "ctm_monotonicity": "unsat",
+   "savla_M1": "unsat",
+   "savla_containment": "unsat",
+   "savla_M2": "unsat",
+   "savla_M3": "unsat",
+   "savla_not_monotone": "sat"
+  },
+  "automaton": {
+   "states": 90,
+   "edges": 154,
+   "max_intervals_without_service": [
+    50,
+    50
+   ]
+  },
+  "cases": {
+   "light_box": {
+    "status": "proved",
+    "dqn_margin": "44",
+    "all_legal": "proved",
+    "first_action_queries": {
+     "light_box_always_keep": "unsat",
+     "light_box_always_switch": "sat"
+    }
+   },
+   "near_storage_box": {
+    "status": "proved",
+    "dqn_margin": "1/2",
+    "all_legal": "proved",
+    "first_action_queries": {
+     "near_storage_box_always_keep": "unsat",
+     "near_storage_box_always_switch": "sat"
+    }
+   },
+   "congested_box": {
+    "status": "refuted",
+    "dqn_margin": "-3435973837/17179869184",
+    "all_legal": "inconclusive",
+    "first_action_queries": {
+     "congested_box_always_keep": "unsat",
+     "congested_box_always_switch": "sat"
+    }
+   }
+  }
+ },
+ "replay": {
+  "light_box": {
+   "samples": 3000,
+   "runs_with_any_switch": 0,
+   "max_switch_minus_keep_score": -2.1982,
+   "max_queue": 1.0,
+   "corner_final_queues": [
+    0.0,
+    0.0
+   ]
+  },
+  "near_storage_box": {
+   "samples": 3000,
+   "runs_with_any_switch": 0,
+   "max_switch_minus_keep_score": -0.2293,
+   "max_queue": 44.5,
+   "corner_final_queues": [
+    40.3,
+    40.301794
+   ]
+  },
+  "congested_box": {
+   "samples": 3000,
+   "runs_with_any_switch": 0,
+   "max_switch_minus_keep_score": -2.3135,
+   "max_queue": 45.2,
+   "corner_final_queues": [
+    45.191666,
+    45.2
+   ]
+  }
+ },
+ "congested_all_schedules": {
+  "legal_schedules": 23,
+  "least_peak_queue_per_approach": [
+   45.191666,
+   45.199991
+  ]
+ },
+ "fixed_time_certificate": [
+  {
+   "horizon_s": 300,
+   "eps": 0.0,
+   "lam": 0.415,
+   "max_queue": 44.7403
+  },
+  {
+   "horizon_s": 300,
+   "eps": 0.0,
+   "lam": 0.42,
+   "max_queue": 46.2203
+  },
+  {
+   "horizon_s": 300,
+   "eps": 0.05,
+   "lam": 0.395,
+   "max_queue": 44.6663
+  },
+  {
+   "horizon_s": 300,
+   "eps": 0.05,
+   "lam": 0.4,
+   "max_queue": 46.2203
+  },
+  {
+   "horizon_s": 300,
+   "eps": 0.1,
+   "lam": 0.375,
+   "max_queue": 44.0003
+  },
+  {
+   "horizon_s": 300,
+   "eps": 0.1,
+   "lam": 0.38,
+   "max_queue": 45.6283
+  },
+  {
+   "horizon_s": 1800,
+   "eps": 0.0,
+   "lam": 0.25,
+   "max_queue": 36.8053
+  },
+  {
+   "horizon_s": 1800,
+   "eps": 0.0,
+   "lam": 0.255,
+   "max_queue": 45.5777
+  },
+  {
+   "horizon_s": 1800,
+   "eps": 0.05,
+   "lam": 0.24,
+   "max_queue": 40.3133
+  },
+  {
+   "horizon_s": 1800,
+   "eps": 0.05,
+   "lam": 0.245,
+   "max_queue": 49.5264
+  },
+  {
+   "horizon_s": 1800,
+   "eps": 0.1,
+   "lam": 0.23,
+   "max_queue": 42.0677
+  },
+  {
+   "horizon_s": 1800,
+   "eps": 0.1,
+   "lam": 0.235,
+   "max_queue": 51.7202
+  }
+ ],
+ "ramp": {
+  "meter_0.15_t_ramp_full_s": 256.0,
+  "meter_0.15_t_first_j2_block_s": 256.0,
+  "meter_0.15_t_first_j1_block_s": 311.0,
+  "heavy_open_vehicle_time": 19168.22,
+  "heavy_u0.15_override_vehicle_time": 25755.95,
+  "heavy_open_street": 19044.87,
+  "heavy_u0.15_override_street": 19044.87
+ },
+ "z3_replay": {
+  "version": "4.16.0",
+  "results": {
+   "congested_box_always_keep": "unsat",
+   "congested_box_always_switch": "sat",
+   "ctm_invariant": "unsat",
+   "ctm_mass": "unsat",
+   "ctm_monotonicity": "unsat",
+   "light_box_always_keep": "unsat",
+   "light_box_always_switch": "sat",
+   "near_storage_box_always_keep": "unsat",
+   "near_storage_box_always_switch": "sat",
+   "savla_M1": "unsat",
+   "savla_M2": "unsat",
+   "savla_M3": "unsat",
+   "savla_containment": "unsat",
+   "savla_not_monotone": "sat"
+  }
+ }
+}

@@ -13,5 +13,5 @@ We ask three main questions. Does a controller trained from traffic experience i
 \item A switching threshold derived from clearance and waiting time (\cref{eq:taustar}), with an exact discrete identity that expresses every first-action cost difference as a difference in cumulative exits (\cref{eq:departures}).
 \item A test against an independent planner that enumerates legal schedules. The test states have equal vehicle counts but different vehicle positions, which isolates the effect of arrival time (\cref{sec:rq3}).
 \item A physical reading of a learned controller on the same states. Planner imitation and frozen-policy replay separate closed-loop gains from recovery of the mechanism (\cref{sec:rq4}).
-\item Two bounded extensions: a corridor in which only downstream exits count, and a four-approach junction with parallel service and an observed-demand pipeline (\cref{sec:corridor_extension,sec:four_approach}).
+\item Two bounded extensions: a corridor in which only downstream exits count, and a four-approach junction with parallel service and an observed-demand pipeline (\cref{sec:corridor_extension,sec:four_approach}). Solver checks add bounded guarantees for the model, the signal and the frozen controller (\cref{sec:formal,sec:rq1}).
 \end{itemize}

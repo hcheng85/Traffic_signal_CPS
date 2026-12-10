@@ -43,6 +43,30 @@ Each green lasts at most $\gmax$ steps and is followed by $L$ steps without disc
 \end{proof}
 \noindent The bound gives a symmetric capacity ceiling of about $0.249$\,veh/s per approach. Stability below it depends on the policy and demand. Since the on-road mass is bounded, sustained overload eventually violates the entry-queue threshold.
 
+\paragraph{Solver checks of an exact encoding.} The fork~\citep{surendra2026formal} reads configured decimals as rationals and the stored float32 network weights as their exact binary values. Three negated Z3 queries are unsatisfiable over every admissible density, queue, arrival and discharge cap: one step keeps the bounds of \cref{lem:ctm}, conserves vehicles exactly, and never decreases a later state when the state or arrivals increase or the cap decreases. The reachable signal graph has 90 mode--clock states and 154 transitions; its longest run without service is 50 intervals, matching \cref{prop:service}.
+
+\paragraph{Fixed-time certificate.} For a fixed schedule, order preservation means that the run with the largest initial state, the upper arrival rate in every step and the smallest discharge cap bounds every run in that envelope. With 24\,s greens from an empty start, a discharge rate up to 3\% below $\mu$ and symmetric demand $\lambda$ known to within 0, 5 or 10\%, queues provably stay at or below 45 vehicles up to $\lambda=0.415$, 0.395 and 0.375\,veh/s per approach over 300\,s, and up to 0.250, 0.240 and 0.230\,veh/s over 1{,}800\,s. The long-run service rate is $0.56\times24/58\approx0.232$\,veh/s; over five minutes the road absorbs the excess. The bounds cover arrivals bounded by the rate in every step, not unbounded Poisson counts.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Prespecified state sets for the frozen-controller proofs, each starting with A green at age 8 for 16\,s. Intervals apply independently to every cell or approach; arrivals and the observed rate vary independently within the rate interval. The margin is 45 minus the largest proved queue bound.}
+\label{tab:boxes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccl}
+\toprule
+Set & Density (veh/m) & Queue (veh) & Rate (veh/s) & First action & Queues $\le45$\\
+\midrule
+Light & 0--0.005 & 0--1 & 0.08--0.12 & keep (proved) & proved, margin 44\\
+Near storage & 0.025--0.035 & 43--44.5 & 0.20--0.30 & keep (proved) & proved, margin 0.5\\
+Congested & 0.12--0.15 & 40--42 & 0.10--0.20 & keep (proved) & refuted, 45.2 reached\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bounded proofs for the frozen controller.} Interval propagation through the network's ReLU layers bounds the switch-minus-keep score in each reachable mode and clock and keeps every action it cannot exclude; a solver query over each whole initial set proves the first action. The light and near-storage sets are proved with margins of 44 and 0.5 vehicles, also with all legal actions allowed. In the congested set the enclosure is inconclusive, and the exact corner trace (every cell at jam, queues 42, arrivals 0.2\,veh/s) reaches 45.19 and 45.20 vehicles. In our simulator, all 23 legal schedules from that corner overflow, with smallest peaks of 45.19 on A and 45.20 on B: at the 5\,m/s backward-wave speed, a stop-line release needs about 30\,s to reach the entrance of the 150\,m road. Archived traces match the Python simulator and float32 network to within $5\times10^{-14}$. The results cover a bounded model domain, not Poisson tails, other sets or horizons, floating-point execution in general, or real roads.
+
+\paragraph{Independent replay and provenance.} \path{report/review_checks/formal_extension_check.py} checks that the fork verified our committed checkpoint (same SHA-256), re-solves its 14 queries with Z3, reproduces the corner traces and recomputes the certificate with our simulator; in 3{,}000 sampled starting states and arrival sequences per set, the DQN never switched. The work is on branch \texttt{formal-methods-verification} of \url{https://github.com/AbhinavSurendra/Traffic_signal_CPS} at commit \texttt{06ce6bb}.
+
 \FloatBarrier
 \section{Parameters}
 \label{app:params}
@@ -168,4 +192,4 @@ When the imbalance lay within one phase, the largest-approach rule's advantage o
 \FloatBarrier
 \section{Reproducibility and scope of this revision}
 \label{app:repro}
-The isolated evidence is archived at commit \texttt{14373cb}, the corridor evidence through \texttt{2a454fe} and the four-approach evidence at \texttt{fcbf4c4} (\cref{app:four}). The class and corridor verifications recorded 36 and 58 passing tests; the four-approach branch reports 94. This revision reads saved artifacts and adds no scientific runs. \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} list the sources, an independent recomputation and the build commands.
+The isolated evidence is archived at commit \texttt{14373cb}, the corridor evidence through \texttt{2a454fe}, the four-approach evidence at \texttt{fcbf4c4} (\cref{app:four}) and the solver checks at \texttt{06ce6bb} (\cref{app:formal}); their verifications record 36, 58, 94 and 103 passing tests. This revision reads saved artifacts and runs only the replay checks in \path{report/review_checks/}. \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} list the sources, checks and build commands.

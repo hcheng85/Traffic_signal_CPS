@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-09 — Formal-verification results from a second fork
+
+- Cited `AbhinavSurendra/Traffic_signal_CPS` at `06ce6bb` (`formal-methods-verification`) in both report versions. Additions:
+  - an SMT re-check of the CTM invariants, conservation and order preservation;
+  - an exhaustive automaton check of the 50 s service bound;
+  - the fixed-time spillback certificate;
+  - bounded proofs that the frozen DQN's first action is keep on three prespecified state sets.
+- Where the additions appear:
+  - §4.5 has the *Solver checks* paragraph.
+  - Table 1 has two new rows and two extended rows.
+  - §6.1 has the *Bounded proofs* paragraph.
+  - Appendix A has four paragraphs and Table 3; the four-approach table is now Table 4.
+  - The abstract, contributions, conclusion and Appendix G have short additions.
+  - References add Z3, Reluplex and the fork.
+- The fork's congested counterexample is reported with our finding that all 23 legal schedules overflow, so the failure is infeasibility, not a controller error. Safe sets are reported as safe for every legal controller.
+- The ramp-metering study is limited to one conclusion sentence, because the freeway mainline is not modeled. The Li–Savla kernel checks are omitted.
+- Added `report/review_checks/formal_extension_check.py` and its JSON output. It runs deterministic replays with our `core.py` and `outputs/final/dqn.pt`, checks the fork's archives, and optionally re-solves its SMT queries.
+- Rebuilt both PDFs: 24 and 22 pages, with clean logs. Updated `RESULTS.md`, `HANDOFF.md` and `PRESENTATION_OUTLINE.md`. The author line is unchanged at the owner's request. No training, no new scenarios and no code merged.
+
 ## 2026-12-09 — Course-template version of the report
 
 - Added `report/final_report_csci513.tex` and `report/csci513_sections/`. They apply the instructors' template to the verified manuscript: preamble, course header, title block, numbered headings, `plain` references and per-section files. The new PDF is `report/final_report_csci513.pdf`, 20 pages, with all pages inspected and no warnings.

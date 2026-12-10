@@ -26,6 +26,8 @@ The learned controller improves on fixed time on these streams. Its mean cost is
 
 All 72 snapshot traces passed the phase and finite-window monitor checks, including the entry-queue threshold. Under deliberate overload at 0.45 vehicles/s per approach, the archived fixed-time and pressure traces exceed that threshold. The automaton gives the green-indication bound independently of traffic. The finite-trace results characterize queues under the tested arrivals.
 
+\paragraph{Bounded proofs for the frozen controller.} The same fork proves that the committed DQN's first action is keep on each of three prespecified sets of starting states (\cref{tab:boxes}), following SMT-based network verification~\citep{katz2017}. Over 16\,s with arrivals bounded by the rate, entry queues provably stay at or below 45 vehicles in the light and near-storage sets. Every legal controller passes there too, so this safety comes from the timing rules and the traffic, not from learning. In the congested set an exact trace reaches 45.2 vehicles, but all 23 legal schedules from that state overflow too: every cell starts jammed, and a release from the stop line needs about 30\,s to reach the entrance. No controller can meet R4 there. Our replay of the committed checkpoint reproduces these traces (\cref{app:formal}).
+
 \subsection{Does the physical threshold predict the numerical decision?}
 \label{sec:rq3}
 

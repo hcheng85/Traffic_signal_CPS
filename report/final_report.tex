@@ -50,7 +50,7 @@ Physics and Learning at an Isolated Intersection}\\[4pt]
 \maketitle
 
 \begin{abstract}
-Two traffic states with the same queue counts can call for different signal decisions if approaching vehicles are at different distances. We study this effect at an isolated signal by coupling a traffic conservation law, a timed signal, and a reinforcement-learning controller. A delay balance between two service sequences predicts when the signal should switch. On 49 independent matched-count states, it predicts 47 of the decisions of a deterministic cell transmission planner, and both misses lie within 0.06\,s of the predicted threshold. A reduced model retaining stop-line arrival times reproduces all 49 decisions and their cost gaps in this panel. The reward-trained network agrees on 25 states, no more than a rule that never switches, while networks of the same architecture trained to imitate the planner agree on 46--49. The original learned controller uses 12.9\% less vehicle-time than tuned fixed timing in closed loop. Its 3.1\% mean advantage over tuned queue pressure has an interval that includes zero. Two short extensions change the geometry. With a second signal downstream, travel time and the remaining downstream green can make it optimal to release only part of a platoon. With four approaches, the model reduces exactly to the two-approach case under identical paired states and deterministic arrivals, and the largest ready queue sets the time needed to complete parallel service. Observed NGSIM demand informs this simplified model but does not validate it. Together the results connect the physical opportunity to discharge traffic with switching decisions and distinguish good episode performance from recovery of the physical mechanism.
+Two traffic states with the same queue counts can call for different signal decisions if approaching vehicles are at different distances. We study this effect at an isolated signal by coupling a traffic conservation law, a timed signal, and a reinforcement-learning controller. A delay balance between two service sequences predicts when the signal should switch. On 49 independent matched-count states, it predicts 47 of the decisions of a deterministic cell transmission planner, and both misses lie within 0.06\,s of the predicted threshold. A reduced model retaining stop-line arrival times reproduces all 49 decisions and their cost gaps in this panel. The reward-trained network agrees on 25 states, no more than a rule that never switches, while networks of the same architecture trained to imitate the planner agree on 46--49. The original learned controller uses 12.9\% less vehicle-time than tuned fixed timing in closed loop. Its 3.1\% mean advantage over tuned queue pressure has an interval that includes zero. Two short extensions change the geometry. With a second signal downstream, travel time and the remaining downstream green can make it optimal to release only part of a platoon. With four approaches, the model reduces exactly to the two-approach case under identical paired states and deterministic arrivals, and the largest ready queue sets the time needed to complete parallel service. Observed NGSIM demand informs this simplified model but does not validate it. An SMT solver confirms the model's invariants and the 50\,s service bound and proves that the frozen controller keeps green on three small sets of states; where queues provably stay below the limit, any legal controller would too. Together the results connect the physical opportunity to discharge traffic with switching decisions and distinguish good episode performance from recovery of the physical mechanism.
 \end{abstract}
 
 \section{Introduction}
@@ -67,7 +67,7 @@ We ask three main questions. Does a controller trained from traffic experience i
 \item A switching threshold derived from clearance and waiting time (\cref{eq:taustar}), with an exact discrete identity that expresses every first-action cost difference as a difference in cumulative exits (\cref{eq:departures}).
 \item A test against an independent planner that enumerates legal schedules. The test states have equal vehicle counts but different vehicle positions, which isolates the effect of arrival time (\cref{sec:rq3}).
 \item A physical reading of a learned controller on the same states. Planner imitation and frozen-policy replay separate closed-loop gains from recovery of the mechanism (\cref{sec:rq4}).
-\item Two bounded extensions: a corridor in which only downstream exits count, and a four-approach junction with parallel service and an observed-demand pipeline (\cref{sec:corridor_extension,sec:four_approach}).
+\item Two bounded extensions: a corridor in which only downstream exits count, and a four-approach junction with parallel service and an observed-demand pipeline (\cref{sec:corridor_extension,sec:four_approach}). Solver checks add bounded guarantees for the model, the signal and the frozen controller (\cref{sec:formal,sec:rq1}).
 \end{itemize}
 
 \section{Background and Related Work}
@@ -199,22 +199,24 @@ Here $(x)^+=\max(0,x)$. The switch-first plan is cheaper when $\tau>\tau^\star$.
 \subsection{Formal reasoning and novelty}
 \label{sec:formal}
 
-Formal reasoning has three roles here. Proofs bound the plant and the signal for every controller and arrival sequence. Exact enumeration supplies a reference decision under a stated forecast. The two-plan derivation predicts that decision from physical quantities. Everything about the learned controller and closed-loop queues is empirical (\cref{tab:formal}).
+Formal reasoning has three roles here. Proofs bound the plant and the signal for every controller and arrival sequence, and a solver re-checks the invariants and the service bound on an exact encoding. Exact enumeration supplies a reference decision under a stated forecast. The two-plan derivation predicts that decision from physical quantities. For the learned controller, bounded proofs cover only three small sets of states; everything else about it, and about closed-loop queues, is empirical (\cref{tab:formal}).
 
 \begin{table}[!tb]
 \centering\small
-\caption{What each main claim rests on. Proofs hold for every legal controller and arrival sequence under the listed assumptions; the other rows are computations or estimates.}
+\caption{What each main claim rests on. Proofs and solver checks hold under the listed assumptions, for every legal controller unless the claim names one; the other rows are computations or estimates.}
 \label{tab:formal}
 \begin{tabular}{P{4.6cm}P{3.3cm}P{3.6cm}P{2.6cm}}
 \toprule
 Claim & Evidence & Assumptions & Where\\
 \midrule
-Densities stay in $[0,\rhoJ]$; queues stay nonnegative; mass is conserved & Proof (\cref{lem:ctm}) & CFL condition & \cref{app:formal}\\
+Densities stay in $[0,\rhoJ]$; queues stay nonnegative; mass is conserved & Proof (\cref{lem:ctm}); SMT check & CFL condition & \cref{app:formal}\\
 Free-flow mass moves one cell per step, so stop-line arrival times are exact & Proof (\cref{lem:transport}) & CFL number one; uncongested path & \cref{app:formal}\\
 A first-action cost gap equals a difference in cumulative exits & Algebraic identity; replay check to $10^{-9}$ & Common initial state and arrivals & \cref{eq:departures}, \cref{app:physicalchain}\\
 No conflicting greens; legal green and clearance lengths (R1, R2) & Proof (\cref{prop:safety}); independent trace audit & Automaton semantics & \cref{app:formal}\\
-Green indication within 50\,s (R3) & Proof (\cref{prop:service}) & Window $\ge 2L+\gmax$ & \cref{app:formal}\\
+Green indication within 50\,s (R3) & Proof (\cref{prop:service}); mode search & Window $\ge 2L+\gmax$ & \cref{app:formal}\\
 No controller serves total demand above 0.498\,veh/s & Proof (\cref{prop:capacity}) & Constant Poisson demand & \cref{app:formal}\\
+Fixed 24\,s plan: queues $\le45$ for 30\,min up to 0.25\,veh/s & Monotone envelope & Bounded arrivals & \cref{app:formal}\\
+Frozen DQN keeps green first; queues $\le45$ for 16\,s in two sets & SMT and interval bounds & Sets of \cref{tab:boxes} & \cref{sec:rq1}\\
 Switching threshold $\tau^\star$ & Derivation; tested against CTM & Batch arrival, complete service, two plans & \cref{sec:mechanism,sec:rq3}\\
 CTM first-action reference & Exact enumeration & Deterministic forecast, 40\,s horizon & \cref{sec:planner}\\
 Closed-loop cost differences & Paired bootstrap estimate & 24 held-out streams & \cref{sec:rq1}\\
@@ -222,6 +224,8 @@ Entry queues below 45 vehicles (R4) & Finite-trace monitor & Tested arrivals onl
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Solver checks.} In a separate fork, A.~Surendra~\citep{surendra2026formal} encodes one CTM update and the signal automaton exactly in rational arithmetic and checks them with the Z3 SMT solver~\citep{demoura2008}. The solver confirms \cref{lem:ctm} and shows that the update preserves order: more vehicles or arrivals now never leave fewer vehicles later. Exhaustive search of the 90 reachable signal modes confirms the 50\,s bound. Order preservation lets one worst-case simulation bound every lesser trajectory, which certifies the tuned fixed-time plan (\cref{app:formal}). The checks concern an encoded copy of the update, not the Python program.
 
 The traffic model, timed automaton, Double DQN, imitation learning and schedule enumeration are existing methods. The new elements are the two-plan threshold stated as a balance of exits, the matched-count test design, and the use of theory, planner, imitation and replay on common states to interpret one learned controller.
 
@@ -260,6 +264,8 @@ Double DQN & 4{,}786 & --- & ---\\
 The learned controller improves on fixed time on these streams. Its mean cost is lower than pressure, with a paired interval that includes zero. A supporting ten-seed study found a 9.7\% mean improvement over pressure when the rate inputs were masked (\cref{app:support}). That removes the explicit rate channels but leaves access to density and queue observations. It does not identify why training changed.
 
 All 72 snapshot traces passed the phase and finite-window monitor checks, including the entry-queue threshold. Under deliberate overload at 0.45 vehicles/s per approach, the archived fixed-time and pressure traces exceed that threshold. The automaton gives the green-indication bound independently of traffic. The finite-trace results characterize queues under the tested arrivals.
+
+\paragraph{Bounded proofs for the frozen controller.} The same fork proves that the committed DQN's first action is keep on each of three prespecified sets of starting states (\cref{tab:boxes}), following SMT-based network verification~\citep{katz2017}. Over 16\,s with arrivals bounded by the rate, entry queues provably stay at or below 45 vehicles in the light and near-storage sets. Every legal controller passes there too, so this safety comes from the timing rules and the traffic, not from learning. In the congested set an exact trace reaches 45.2 vehicles, but all 23 legal schedules from that state overflow too: every cell starts jammed, and a release from the stop line needs about 30\,s to reach the entrance. No controller can meet R4 there. Our replay of the committed checkpoint reproduces these traces (\cref{app:formal}).
 
 \subsection{Does the physical threshold predict the numerical decision?}
 \label{sec:rq3}
@@ -312,7 +318,7 @@ The same state also separates the action itself from the rest of the plan. Under
 \label{sec:conclusion}
 At one intersection, clearance puts a price on changing who can discharge. When a platoon is close, holding green avoids that price. When it is further away, serving the stopped road first saves more waiting. The two-plan threshold predicts this crossover, and the independent CTM planner confirms it on matched-count states: 47 of 49 decisions, with both misses at the one-second grid boundary. Retaining arrival times works where retaining counts alone fails. The reward-trained DQN lowers episode cost relative to fixed timing, but on these states it behaves almost like never switching; imitation shows that the same network can represent the crossover. The key difficulty was separating these two questions. Closed-loop cost alone could not show whether the learned controller used the mechanism. Matched-count counterfactuals, an independent planner and frozen-policy replay could.
 
-The extensions keep the traffic law and change which discharges count. With a downstream signal, an upstream release can gain value by reaching a downstream green sooner, which can make a partial release optimal. With four approaches, the largest ready queue determines the duration needed for complete parallel service, and the model reduces exactly to the two-approach case under identical paired states and deterministic arrivals. All findings apply to simulated geometry, observations and schedules. The NGSIM data inform demand but do not validate the model; turning movements, lane geometry, signal timing and neighboring intersections are plausible contributors to the observed congestion. Open problems include a reduced model for congested links and blocked entrances, learning under adaptive downstream control, and calibration against observed discharge once the signal timing is available.
+The extensions keep the traffic law and change which discharges count. With a downstream signal, an upstream release can gain value by reaching a downstream green sooner, which can make a partial release optimal. With four approaches, the largest ready queue determines the duration needed for complete parallel service, and the model reduces exactly to the two-approach case under identical paired states and deterministic arrivals. All findings apply to simulated geometry, observations and schedules. The NGSIM data inform demand but do not validate the model; turning movements, lane geometry, signal timing and neighboring intersections are plausible contributors to the observed congestion. Solver checks confirm the plant and timing guarantees; for the learned controller they reach only small sets of states, where safety does not depend on learning. The same fork couples the corridor exit to a metered freeway on-ramp, where a full ramp blocks both signals in turn~\citep{surendra2026formal}; without a freeway mainline model, that study shows the street-side cost of metering but not its benefit. Open problems include a reduced model for congested links and blocked entrances, learning under adaptive downstream control, and calibration against observed discharge once the signal timing is available.
 
 \paragraph{Team contributions.} H.~Cheng developed the isolated and corridor models, the switching theory, the reference planners and the learning experiments, and prepared the manuscript. S.~Sharma developed the four-approach model and its arrival-curve analysis, the NGSIM data pipeline with its evidence and geometry audits, and the data and experimental-setup draft.
 
@@ -362,6 +368,30 @@ For any legal controller the long-run green fraction has upper bound $\gmax/(\gm
 Each green lasts at most $\gmax$ steps and is followed by $L$ steps without discharge. Departures are therefore at most $\mu\,T\gmax/(\gmax+L)+\mu\gmax$ over $[0,T]$, while arrivals grow as $(\lambda_A+\lambda_B)T$ almost surely by the strong law of large numbers.
 \end{proof}
 \noindent The bound gives a symmetric capacity ceiling of about $0.249$\,veh/s per approach. Stability below it depends on the policy and demand. Since the on-road mass is bounded, sustained overload eventually violates the entry-queue threshold.
+
+\paragraph{Solver checks of an exact encoding.} The fork~\citep{surendra2026formal} reads configured decimals as rationals and the stored float32 network weights as their exact binary values. Three negated Z3 queries are unsatisfiable over every admissible density, queue, arrival and discharge cap: one step keeps the bounds of \cref{lem:ctm}, conserves vehicles exactly, and never decreases a later state when the state or arrivals increase or the cap decreases. The reachable signal graph has 90 mode--clock states and 154 transitions; its longest run without service is 50 intervals, matching \cref{prop:service}.
+
+\paragraph{Fixed-time certificate.} For a fixed schedule, order preservation means that the run with the largest initial state, the upper arrival rate in every step and the smallest discharge cap bounds every run in that envelope. With 24\,s greens from an empty start, a discharge rate up to 3\% below $\mu$ and symmetric demand $\lambda$ known to within 0, 5 or 10\%, queues provably stay at or below 45 vehicles up to $\lambda=0.415$, 0.395 and 0.375\,veh/s per approach over 300\,s, and up to 0.250, 0.240 and 0.230\,veh/s over 1{,}800\,s. The long-run service rate is $0.56\times24/58\approx0.232$\,veh/s; over five minutes the road absorbs the excess. The bounds cover arrivals bounded by the rate in every step, not unbounded Poisson counts.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Prespecified state sets for the frozen-controller proofs, each starting with A green at age 8 for 16\,s. Intervals apply independently to every cell or approach; arrivals and the observed rate vary independently within the rate interval. The margin is 45 minus the largest proved queue bound.}
+\label{tab:boxes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccl}
+\toprule
+Set & Density (veh/m) & Queue (veh) & Rate (veh/s) & First action & Queues $\le45$\\
+\midrule
+Light & 0--0.005 & 0--1 & 0.08--0.12 & keep (proved) & proved, margin 44\\
+Near storage & 0.025--0.035 & 43--44.5 & 0.20--0.30 & keep (proved) & proved, margin 0.5\\
+Congested & 0.12--0.15 & 40--42 & 0.10--0.20 & keep (proved) & refuted, 45.2 reached\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bounded proofs for the frozen controller.} Interval propagation through the network's ReLU layers bounds the switch-minus-keep score in each reachable mode and clock and keeps every action it cannot exclude; a solver query over each whole initial set proves the first action. The light and near-storage sets are proved with margins of 44 and 0.5 vehicles, also with all legal actions allowed. In the congested set the enclosure is inconclusive, and the exact corner trace (every cell at jam, queues 42, arrivals 0.2\,veh/s) reaches 45.19 and 45.20 vehicles. In our simulator, all 23 legal schedules from that corner overflow, with smallest peaks of 45.19 on A and 45.20 on B: at the 5\,m/s backward-wave speed, a stop-line release needs about 30\,s to reach the entrance of the 150\,m road. Archived traces match the Python simulator and float32 network to within $5\times10^{-14}$. The results cover a bounded model domain, not Poisson tails, other sets or horizons, floating-point execution in general, or real roads.
+
+\paragraph{Independent replay and provenance.} \path{report/review_checks/formal_extension_check.py} checks that the fork verified our committed checkpoint (same SHA-256), re-solves its 14 queries with Z3, reproduces the corner traces and recomputes the certificate with our simulator; in 3{,}000 sampled starting states and arrival sequences per set, the DQN never switched. The work is on branch \texttt{formal-methods-verification} of \url{https://github.com/AbhinavSurendra/Traffic_signal_CPS} at commit \texttt{06ce6bb}.
 
 \FloatBarrier
 \section{Parameters}
@@ -488,6 +518,6 @@ When the imbalance lay within one phase, the largest-approach rule's advantage o
 \FloatBarrier
 \section{Reproducibility and scope of this revision}
 \label{app:repro}
-The isolated evidence is archived at commit \texttt{14373cb}, the corridor evidence through \texttt{2a454fe} and the four-approach evidence at \texttt{fcbf4c4} (\cref{app:four}). The class and corridor verifications recorded 36 and 58 passing tests; the four-approach branch reports 94. This revision reads saved artifacts and adds no scientific runs. \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} list the sources, an independent recomputation and the build commands.
+The isolated evidence is archived at commit \texttt{14373cb}, the corridor evidence through \texttt{2a454fe}, the four-approach evidence at \texttt{fcbf4c4} (\cref{app:four}) and the solver checks at \texttt{06ce6bb} (\cref{app:formal}); their verifications record 36, 58, 94 and 103 passing tests. This revision reads saved artifacts and runs only the replay checks in \path{report/review_checks/}. \texttt{report/RESULTS.md} and \texttt{report/INDEPENDENT\_REVIEW.md} list the sources, checks and build commands.
 
 \end{document}

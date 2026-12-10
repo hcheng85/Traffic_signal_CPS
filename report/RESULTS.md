@@ -4,12 +4,23 @@
 
 **Final verified build (2026-12-09).** The checked-in PDF is built from the final source, which adds `82febe6`'s corrections to the NGSIM comparison, exactness claims, frozen-DQN corridor comparison and threshold substitution. The verification pass made only layout and figure-label fixes; it changed no scientific content or data. No simulations, evaluation rollouts or training were run.
 
-The isolated evidence is archived on `class-project` at `14373cb`. The corridor results are archived through `2a454fe` on the research branch. The four-approach and NGSIM results are on the teammate's branch `feature/four-approach-ngsim-extension` of `sauravcodes-dotcom/Traffic_signal_CPS` at `fcbf4c4`. They are cited there, not copied into this repository.
+**Formal-verification addition (2026-12-09, after `c2daec6`).** The owner asked to include the formal-verification results from a second fork, `AbhinavSurendra/Traffic_signal_CPS`, branch `formal-methods-verification` at `06ce6bb`, branched from this repository's `ec0d0a3`. They are cited there, not copied. Both versions of the report now carry:
+- a *Solver checks* paragraph in §4.5 and three new or extended rows in Table 1;
+- a *Bounded proofs for the frozen controller* paragraph in §6.1;
+- one sentence each in the abstract and contributions, and two in the conclusion (the second notes the fork's ramp-metering coupling and why it measures only street-side costs);
+- four paragraphs and the new Table 3 at the end of Appendix A;
+- the solver commit in Appendix G.
 
-The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. The final PDF has 22 pages:
-- the main text and conclusion end on page 13;
-- references fill pages 13–16;
-- appendices A–G fill pages 17–22.
+The fork's ramp-metering study and its Li–Savla kernel checks are deliberately left out beyond that sentence. The freeway mainline is not modeled, so the study cannot show a metering benefit.
+
+Authorship is unchanged at the owner's request; the owner will edit the author line. The fork is cited as `surendra2026formal`. The only computations are the deterministic replays in `review_checks/formal_extension_check.py` (below); there is no training and no new scenario.
+
+The isolated evidence is archived on `class-project` at `14373cb`. The corridor results are archived through `2a454fe` on the research branch. The four-approach and NGSIM results are on the teammate's branch `feature/four-approach-ngsim-extension` of `sauravcodes-dotcom/Traffic_signal_CPS` at `fcbf4c4`. The solver checks are on `formal-methods-verification` of `AbhinavSurendra/Traffic_signal_CPS` at `06ce6bb`. Both are cited there, not copied into this repository.
+
+The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. With the formal-verification addition, the final PDF has 24 pages (22 before it):
+- the main text and conclusion end on page 14;
+- references fill pages 14–17;
+- appendices A–G fill pages 18–24.
 
 The corridor and four-approach sections each take under one page of text plus Figure 7.
 
@@ -32,10 +43,10 @@ The corridor and four-approach sections each take under one page of text plus Fi
 
 **Shared files:** figures, `references.bib` and the corridor and four-approach sections are used by both versions. All other section text is a copy, so an edit to it must be made in both versions.
 
-**Build:** from `report/`, run `latexmk -pdf -outdir=build final_report_csci513.tex`. It produces 20 pages:
-- the main text ends on page 12;
-- references fill pages 12–14;
-- appendices A–G fill pages 15–20.
+**Build:** from `report/`, run `latexmk -pdf -outdir=build final_report_csci513.tex`. It produces 22 pages (20 before the formal-verification addition):
+- the main text ends on page 13;
+- references fill pages 13–15;
+- appendices A–G fill pages 16–22.
 
 All pages were inspected; the LaTeX and BibTeX logs have no warnings or overfull boxes.
 
@@ -47,7 +58,7 @@ The rubric revision maps the template's named items as follows:
 - *Problem statement* (inputs, outputs, objective, requirements R1–R4) and *Contributions* are in §1.
 - *Prior approaches* and how this work differs are in §2.
 - *Assumptions and constraints* are in §3.
-- *Novelty* and the template's *Emphasis on Formal Reasoning* are in §4.5. Its Table 1 separates proofs, exact computations and statistical estimates.
+- *Novelty* and the template's *Emphasis on Formal Reasoning* are in §4.5. Its Table 1 separates proofs, solver checks, exact computations and statistical estimates.
 - *Integration details* are in §5.
 - The key challenge overcome is named in §7.
 - The team's contributions follow the conclusion.
@@ -67,7 +78,8 @@ The rubric revision maps the template's named items as follows:
 | Two-plan misses and panel scope (§6.2) | `landscape.csv`: the misses are $n_B=3$, $\tau=5$ ($\tau^\star=5.057$; theory +0.29, CTM −1.0) and $n_B=8$, $\tau=2$ ($\tau^\star=2.000$, a tie resolved as keep; CTM −2.0). The archived panel has age 8, A masses 1 and 3, and B masses 2, 4 and 8, with 42/42 theory agreement. |
 | Table 1 (what each claim rests on) | Appendix A propositions and lemmas; Equation (4) replay check in `final_diagnostics/inlet_audit.csv`; the remaining rows cite the sections listed. |
 | Corridor comparator (§6.4) | `research_physics_credit/diagnostics/heldout.csv`: derived/minus-B2 averages 11,022.75 veh-s, archived local/local 10,915.51 (+107), and ADB 10,557.43 (+465). Frozen isolated DQN 12,422.29 and fixed timing 11,659.06 on the same 36 streams. |
-| §6.5 and Appendix F (four approaches, NGSIM) | Teammate branch at `fcbf4c4`, all under `outputs/extension/`:<br>• `four_approach/equivalence.csv`: 6/6 deterministic ratios equal 2 with identical traces; Poisson means 2.087 (fixed) and 2.229 (pressure).<br>• `four_approach/episode_metrics.csv` and `summary.csv`: Table 3, paired differences and win counts, 252 safe episodes, overload violations 75% per policy.<br>• `four_approach_arrival/cases.csv` and `summary.json`: 52/52 actions, 3 near ties, MAE 0.138, maximum 4.00, the +0.64/−7.28 reduced counterexample.<br>• `four_approach_ngsim/summary.csv`: fixed time 13,035.83 vs pressure 13,427.60/13,429.39 veh-s; N/S mean maximum entry queues 2.67/2.18.<br>• `ngsim_lankershim_int2/metadata.json`: crossings 731/609/29/57, 2,060 s window, lanes 3/3/1/2, S detector at 75 m, E/W from discharge.<br>• Observed queues (25/30) and the critical flow ratio of about 0.25: the branch's `data/README.md` §5, not recomputed because the raw data are outside Git.<br>• Source citation: DOI 10.21949/1504477, CC BY-SA 3.0. |
+| Solver checks (§4.5, §6.1, Table 1 rows, Appendix A, Table 3) | Fork branch `formal-methods-verification` at `06ce6bb`:<br>• `outputs/investigation/formal_verification/results.json` and `smt/*.smt2`: CTM invariant, mass and order queries unsat; the automaton has 90 states and 154 edges with a longest non-service run of 50; first action keep proved (unsat) on all three sets; queue specification proved with margins 44 and 1/2, refuted on the congested set with corner queues 45.191666 and 45.2.<br>• `outputs/certification/fixed_time_certificate.csv`: largest certified demand 0.415/0.395/0.375 (300 s) and 0.250/0.240/0.230 veh/s (1,800 s) at ±0/5/10%.<br>• `outputs/investigation/ramp_corridor/{benchmark,means}.csv` for the conclusion's ramp sentence: the ramp fills at 256 s, J2 blocks at 256 s and J1 at 311 s.<br>• Our replay: `review_checks/formal_extension_check.py`, output `review_checks/formal_extension_check.json`. It also enumerates the 23 legal schedules from the congested corner (smallest peaks 45.191666 on A and 45.199991 on B). |
+| §6.5 and Appendix F (four approaches, NGSIM) | Teammate branch at `fcbf4c4`, all under `outputs/extension/`:<br>• `four_approach/equivalence.csv`: 6/6 deterministic ratios equal 2 with identical traces; Poisson means 2.087 (fixed) and 2.229 (pressure).<br>• `four_approach/episode_metrics.csv` and `summary.csv`: Table 4 (Table 3 before the formal-verification addition), paired differences and win counts, 252 safe episodes, overload violations 75% per policy.<br>• `four_approach_arrival/cases.csv` and `summary.json`: 52/52 actions, 3 near ties, MAE 0.138, maximum 4.00, the +0.64/−7.28 reduced counterexample.<br>• `four_approach_ngsim/summary.csv`: fixed time 13,035.83 vs pressure 13,427.60/13,429.39 veh-s; N/S mean maximum entry queues 2.67/2.18.<br>• `ngsim_lankershim_int2/metadata.json`: crossings 731/609/29/57, 2,060 s window, lanes 3/3/1/2, S detector at 75 m, E/W from discharge.<br>• Observed queues (25/30) and the critical flow ratio of about 0.25: the branch's `data/README.md` §5, not recomputed because the raw data are outside Git.<br>• Source citation: DOI 10.21949/1504477, CC BY-SA 3.0. |
 | Appendices | Original seed evidence is in `outputs/investigation/seed_study/`, count-only studies in `bellman/`, spatial and regime studies in `spatial_value/`, `arrival_rule/` and `regime/`, and boundary checks in `section9_evidence/`. The inlet section uses `final_diagnostics/{inlet_audit,inlet_trajectories}.csv`. Figures 8 and 9 are the archived appendix figures. Figure 10 (`revision_inlet.pdf`) redraws the archived `inlet_departures.pdf` from `inlet_trajectories.csv` with an unclipped axis label. The script asserts that each trace sums to its `inlet_audit.csv` CTM gap. |
 
 The occupancy cost includes road travel and vehicles waiting upstream. It is not pure stopped delay. Comparisons across lengths subtract the matched permanent-green cost before dividing by mean arrivals. The original reference test suite recorded 36 passes. The later corridor suite recorded 58 passes. These are historical, and no test simulations, evaluation rollouts or training jobs were started for this revision.
@@ -102,3 +114,19 @@ Final verification, 9 December 2026, on `82febe6` plus the layout fixes:
 - The NGSIM wording was checked against the teammate's `summary.csv` (12 episodes per policy) and `data/README.md` (snapshot maxima within detector distance); the 13,036 vs 13,430 case uses the 60 s smoothed demand.
 - Figures 1 and 3 and the new Figure 10 changed only in labels and layout. The theory, switching, returns and corridor figures are byte-identical.
 - All 22 pages were rasterized and inspected. The final LaTeX and BibTeX logs have no warnings, undefined references or overfull boxes.
+
+Formal-verification addition, 9 December 2026, on `c2daec6`. The command below, with `z3-solver` importable, took about 30 s on CPU:
+
+```bash
+python report/review_checks/formal_extension_check.py . <fork checkout at 06ce6bb> report/review_checks/formal_extension_check.json
+```
+
+It checks:
+- the fork verified `outputs/final/dqn.pt` (SHA-256 `ae3349f2…`);
+- all 14 archived SMT queries re-solve to the archived result with Z3 4.16.0;
+- the three corner traces match to 1e-9 in our `core.py`;
+- the committed DQN keeps throughout in 3,000 sampled states and arrival sequences per set;
+- all 23 legal schedules from the congested corner overflow;
+- all six certificate rows, and the next grid point above each, match our simulator to 1e-6.
+
+The fork's cluster files contain only placeholders, with no committed hostnames or accounts. The report adds no figure. Both PDFs (24 and 22 pages) were rebuilt and their changed pages inspected. The LaTeX and BibTeX logs have no warnings, undefined references or overfull boxes.
