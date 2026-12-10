@@ -106,7 +106,7 @@ In stochastic episodes the CTM reference controller replans with a 60\,s horizon
 \label{app:support}
 
 \paragraph{Training variability.}
-The rate-masked recipe reduced mean vehicle-time by 9.7\% against the tuned pressure comparator across ten training seeds. The hierarchical 95\% interval for the recipe mean was $[-610.1,-334.5]$ vehicle-seconds per episode. The original ten-seed recipe interval was $[-402.8,+19.6]$. These test-seed-block intervals differ from the snapshot case bootstrap in \cref{tab:rq1}. On the 49 matched-count states, the switch rates of three rate-masked checkpoints range from 0.08 to 0.86. After stratifying the 32 visited candidates of \cref{sec:rq4} by the CTM and DQN decisions, the original DQN agrees with CTM in 8 of the 9 retained states.
+The rate-masked recipe reduced mean vehicle-time by 9.7\% against the tuned pressure comparator across ten training seeds. The hierarchical 95\% interval for the recipe mean was $[-610.1,-334.5]$ vehicle-seconds per episode. The original ten-seed recipe interval was $[-402.8,+19.6]$. These test-seed-block intervals differ from the snapshot case bootstrap in \cref{tab:rq1}. On the 49 controlled states, the switch rates of three rate-masked checkpoints range from 0.08 to 0.86. After stratifying the 32 visited candidates of \cref{sec:rq4} by the CTM and DQN decisions, the original DQN agrees with CTM in 8 of the 9 retained states.
 
 \begin{figure}[!htbp]
 \centering

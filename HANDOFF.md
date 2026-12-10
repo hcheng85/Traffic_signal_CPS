@@ -1,5 +1,38 @@
 # Traffic Signal CPS handoff
 
+## Targeted wording corrections — 2026-12-09 (submission review)
+
+**Status:** localized wording corrections on `class-report/final-revision`, starting from `50b8774`. The full list is in `report/RESULTS.md`. There are no new data, simulations, training, theory or literature, and the forks are not merged. The structure, author line and team-contributions paragraph are unchanged.
+
+**What changed:**
+- The 49-state panel is described as seven matched-count groups, and §6.1 uses the owner's count-only sentence.
+- The opening 4 s case is explained as clearance cutting B's waiting by more than it delays A.
+- The discounted DQN objective is distinguished from the undiscounted occupancy cost.
+- Arrival-curve exactness is limited to free-flow transport at CFL 1 and to the tested panel.
+- The more loaded approach sets the time to complete parallel service, not the optimal switching time.
+- §4.4 now derives the threshold *following* Lämmer and Helbing's pairwise comparison, superseding the "specializes their Eq. (13)" statement in the entry below.
+- The §4.5 and §6.1 paragraphs are split.
+- Terminology is scoped: CTM-optimal, "at or below 45", necessary capacity bound, 16 s horizon, vehicle-time.
+- `report/PRESENTATION_OUTLINE.md` is synchronized.
+
+**Verification:**
+- 14/14 snapshot hashes match.
+- The three review scripts reproduce every quoted number; the formal JSON is byte-identical.
+- The figure assertions pass, and the figures are unchanged.
+- 58 tests pass.
+- `make_csci513_sections.py --check` reports the two versions in sync.
+
+**PDFs:**
+- `report/final_report.pdf` is 25 pages and `report/final_report_csci513.pdf` is 23, both unchanged in length.
+- The logs are clean, and every page was inspected.
+- The main text is about 170 words (3%) longer, mostly from the required qualifications.
+
+**Next action (owners):**
+- Review the corrected wording.
+- Confirm the author list and team contributions.
+- Decide on any generative-AI disclosure.
+- Choose which PDF to submit.
+
 ## Scientific-writing revision — 2026-12-09 (final submission review)
 
 **Status:** editorial revision of both report versions on `class-report/final-revision`, starting from `78cadd7`. There is no new data, simulation, training or theory, the forks are not merged, and the author line and team-contributions paragraph are unchanged. The full record is in `report/RESULTS.md`.

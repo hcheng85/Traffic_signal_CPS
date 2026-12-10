@@ -4,6 +4,42 @@
 
 **Final verified build (2026-12-09).** The checked-in PDF is built from the final source, which adds `82febe6`'s corrections to the NGSIM comparison, exactness claims, frozen-DQN corridor comparison and threshold substitution. The verification pass made only layout and figure-label fixes; it changed no scientific content or data. No simulations, evaluation rollouts or training were run.
 
+**Targeted wording corrections (2026-12-09, after `50b8774`).** These are localized corrections, not a rewrite. There are no new data, simulations, training, theory or literature; the structure, author line and team contributions are unchanged. Wording was changed in `final_report.tex` and the shared corridor and four-approach files, and `csci513_sections/` was regenerated with `make_csci513_sections.py`.
+- *49-state panel.* The panel is seven matched-count groups ($n_A=2$; $n_B\in\{2,3,4,5,6,8,10\}$; seven front delays each). It is not one set of identical counts. The abstract, introduction, contributions, §6.1 and conclusion say so. §6.1 uses the owner's count-only sentence: within each group the count-only model cannot distinguish the states, and across the panel it keeps green in all 49 and misses all 23 CTM-optimal switches.
+- *Opening example.* At 4 s, starting clearance at once can cut B's waiting by more than it delays the approaching vehicles. The +8/−4 values are kept, and the §6.1 interpretation matches Figure 3 (B starts at 5 s instead of about 12.6 s).
+- *Discounting.* §4.3 now says that the DQN minimizes discounted vehicle-time while closed-loop performance uses the undiscounted occupancy cost. The CTM reference takes the continuation with the lowest undiscounted cost. §6.2 says that DQN and CTM optimize different objectives, so only actions are compared, and labels the replay gap as discounted.
+- *Arrival-curve exactness.* Free-flow transport is exact at CFL 1, but treating congested mass as immediately available is an approximation. The 6×10⁻¹⁴ agreement establishes exactness on the tested panel only. The Table 1 row and the conclusion follow this.
+- *Parallel service.* The more loaded approach determines the time required to complete parallel service, but the optimal switching time also depends on opposing demand and signal constraints. This is stated in §6.5 and the conclusion.
+- *Lämmer–Helbing.* The report no longer claims a direct specialization of their Eq. (13); the specialization statement in the entry below is superseded. §4.4 says that the threshold is derived for this configuration following their pairwise comparison of competing service sequences, with the Eq. (13) citation kept. The introduction no longer says that anticipation and clearance losses are "not new".
+- *Overstatement.* Replaced "reduces to the isolated case where it should", "the failure is not one of representation", "explain", "pays off only if" and "in the wrong direction" with scoped statements. Bare "optimal" now names its reference (CTM-optimal or two-plan).
+- *Paragraph splits.* §4.5 is split into solver checks (CTM and automaton) and reachability (the learned controller). The upper bound now names the largest initial state, upper arrivals and lower discharge capacity for a fixed schedule. §6.1 is split into boundary agreement and same-plan cost-gap agreement.
+- *Terminology.*
+  - A green indication is not a discharge guarantee.
+  - The 0.498 veh/s capacity bound is necessary, not sufficient.
+  - The R4 threshold is not road storage or collision safety, and the requirement is written "at or below 45 vehicles", matching `core.py`.
+  - The congested infeasibility holds for that initial condition, arrival sequence and 16 s horizon only.
+  - The objective is "vehicle-time", not delay.
+  - NGSIM data inform demand without validating the model.
+- *Length.* Repetition was cut to keep the page counts:
+  - the "How this work differs" paragraph was shortened;
+  - the road-length sentence was removed from §5 (it remains in Appendix C);
+  - the 9.7% sentence was removed from §6.2 (it remains in Appendix D);
+  - the transport-limits sentence in §6.1 was shortened.
+  
+  The abstract grew by two words. Including the extensions, the main text is about 170 words (3%) longer, mostly from the required qualifications. The appendices are unchanged.
+- *Outline.* Slides 1 and 3–10 are synchronized with these corrections.
+
+Verification of this pass:
+- All 14 `outputs/final` hashes match.
+- `own_check.py` reproduces 47/49, 49/49, the count-only 26/49 (all keeps), 25/49 DQN, 31/32 versus 30/32 visited, 12.92% and 3.10%, +8/−4, τ* = 3.62 s, and the two near-threshold misses.
+- `teammate_check.py` (at `fcbf4c4`) reproduces the four-approach and NGSIM numbers.
+- `formal_extension_check.py` (at `06ce6bb`, Z3 4.16.0) writes a JSON byte-identical to the committed one.
+- `make_revision_figures.py` passes its assertions and leaves every figure unchanged.
+- `pytest`: 58 passed.
+- `make_csci513_sections.py --check`: up to date.
+
+Page counts are unchanged: `final_report.pdf` has 25 pages and `final_report_csci513.pdf` has 23. Both logs have no overfull boxes, undefined references or BibTeX warnings. Every page of both PDFs was rasterized and inspected.
+
 **Scientific-writing revision (2026-12-09, after `78cadd7`).** This is an editorial revision of both versions; it adds no new data, simulations, training or theory. Changes:
 - *Narrative.* The report now runs from physical optimality to the learned controller to formal guarantees, then the two extensions.
 - *Abstract.* Shortened from about 300 to 218 words.
@@ -111,7 +147,7 @@ The rubric revision maps the template's named items as follows:
 | Figure 6, frozen values and continuation | `value_gaps.csv`, `paired_returns.csv` and `deterministic_continuation.csv` in the same folder. The figure uses the saved wave state `wave_5102_53`, finite discounted horizons of 40 and 180 s, and matched futures. The deterministic branch comparison holds the arrival forecast fixed. The network gap conversion changes units and sign, not the training objective. |
 | Figure 7 and concise corridor extension | `outputs/investigation/research_physics_credit/diagnostics/{states,continuations,traces,heldout,factorial_contrasts,mechanism_pairs}.csv` and `outputs/investigation/research_partial_service/theory/release_cases.csv`. Matched timing anchors give +21.36/−4.00 veh-s; the separate closing example gives the 0/3/4 s traces and associated costs. The same current-window mass exits in both keep histories. The 72-state validation concerns dry fixed-J2 free-flow cases. The derived-input gain is the mean contrast over the two rewards, not a pure representation change on identical observations. |
 | Base rates and checkpoint spread (§6.2, Appendix D) | `landscape.csv` and `policy_actions.csv`. The DQN switches in 3/49 independent states and matches 1/23 CTM switches. Never switching agrees in 26/49 states, and in 30/32 visited states. The rate-masked checkpoints `rate_free_513–515` agree in 24/24/37 states with switch rates 0.08/0.59/0.86. Their closed-loop means (4,742/4,448/4,674 veh-s) are below pressure (4,939) in `seed_study/episodes.csv`. |
-| Two-plan misses and panel scope (§6.1) | `landscape.csv`: the misses are $n_B=3$, $\tau=5$ ($\tau^\star=5.057$; theory +0.29, CTM −1.0) and $n_B=8$, $\tau=2$ ($\tau^\star=2.000$, a tie resolved as keep; CTM −2.0). The archived panel has age 8, A masses 1 and 3, and B masses 2, 4 and 8, with 42/42 theory agreement. |
+| Two-plan misses and panel scope (§6.1) | `landscape.csv`: the independent panel has $n_A=2$, age 12 and seven matched-count groups ($n_B$ = 2, 3, 4, 5, 6, 8, 10), each with front delays 0–6 s; CTM switches in 23 of the 49 states. The misses are $n_B=3$, $\tau=5$ ($\tau^\star=5.057$; theory +0.29, CTM −1.0) and $n_B=8$, $\tau=2$ ($\tau^\star=2.000$, a tie resolved as keep; CTM −2.0). The archived panel has age 8, A masses 1 and 3, and B masses 2, 4 and 8, with 42/42 theory agreement. |
 | Table 1 (mathematical and empirical basis of the principal results) | Appendix A propositions and lemmas; Equation (4) replay check in `final_diagnostics/inlet_audit.csv`; the remaining rows cite the sections listed. |
 | Corridor comparator (§6.4) | `research_physics_credit/diagnostics/heldout.csv`: derived/minus-B2 averages 11,022.75 veh-s, archived local/local 10,915.51 (+107), and ADB 10,557.43 (+465). Frozen isolated DQN 12,422.29 and fixed timing 11,659.06 on the same 36 streams. |
 | Solver checks (§4.5, §6.3, Table 1 rows, Appendix A, Table 3) | Fork branch `formal-methods-verification` at `06ce6bb`:<br>• `outputs/investigation/formal_verification/results.json` and `smt/*.smt2`: CTM invariant, mass and order queries unsat; the automaton has 90 states and 154 edges with a longest non-service run of 50; first action keep proved (unsat) on all three sets; queue specification proved with margins 44 and 1/2, refuted on the congested set with corner queues 45.191666 and 45.2.<br>• `outputs/certification/fixed_time_certificate.csv`: largest certified demand 0.415/0.395/0.375 (300 s) and 0.250/0.240/0.230 veh/s (1,800 s) at ±0/5/10%.<br>• `outputs/investigation/ramp_corridor/{benchmark,means}.csv` for the conclusion's ramp sentence: the ramp fills at 256 s, J2 blocks at 256 s and J1 at 311 s.<br>• Our replay: `review_checks/formal_extension_check.py`, output `review_checks/formal_extension_check.json`. It also enumerates the 23 legal schedules from the congested corner (smallest peaks 45.191666 on A and 45.199991 on B). |

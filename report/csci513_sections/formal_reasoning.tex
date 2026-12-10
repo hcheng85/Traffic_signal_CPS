@@ -4,7 +4,9 @@
 
 The preceding analysis concerns the cost of admissible actions; it does not establish whether the resulting trajectories satisfy R1--R4. Proofs that hold for every controller and arrival sequence show that the CTM keeps densities admissible and conserves vehicles, that free-flowing mass is transported exactly at CFL number one, and that the automaton enforces R1--R3 and the capacity limit (\cref{app:formal}). \Cref{tab:formal} lists the basis of each principal result.
 
-\paragraph{Solver checks.} In a separate fork of this project, A.~Surendra~\citep{surendra2026formal} encodes one CTM step and the signal automaton exactly in rational arithmetic. SMT queries in Z3~\citep{demoura2008} confirm that one step preserves the bounds and conservation of \cref{lem:ctm} and preserves order: more vehicles, more arrivals or a lower discharge cap never leave fewer vehicles later. The 50\,s service bound is confirmed by exhaustive exploration of the automaton's 90 reachable mode--clock states rather than by a solver. Order preservation makes reachability tractable, as monotonicity does in the abstractions of Coogan et al.~\citep{coogan2016}: for a fixed schedule, the trajectory from the largest initial state under the largest admissible arrivals bounds every other, so one simulation certifies a fixed-time plan. A state-dependent controller has no fixed schedule, so its reachable set must be propagated through every action that cannot be excluded at each reachable state. For the frozen DQN, interval bounds through the ReLU layers exclude actions where possible, and an SMT query over the exact weights~\citep{katz2017} establishes its first action over a whole box of initial observations. The checks concern an exact encoding of the model rather than the floating-point program, with arrivals bounded by the rate in every step, whereas Poisson counts are unbounded.
+\paragraph{Solver checks.} In a separate fork of this project, A.~Surendra~\citep{surendra2026formal} encodes one CTM step and the signal automaton exactly in rational arithmetic. SMT queries in Z3~\citep{demoura2008} confirm that one step preserves the bounds and conservation of \cref{lem:ctm} and preserves order: more vehicles, more arrivals or a lower discharge cap never leave fewer vehicles later. The 50\,s service bound is confirmed by exhaustive exploration of the automaton's 90 reachable mode--clock states rather than by a solver.
+
+Order preservation makes reachability tractable, as monotonicity does in the abstractions of Coogan et al.~\citep{coogan2016}. For a fixed schedule, the trajectory that starts from the largest admissible initial state, with arrivals at their upper bounds and discharge capacity at its lower bound, bounds every other trajectory from above, so one simulation certifies a fixed-time plan. A state-dependent controller has no fixed schedule, so its reachable set must be propagated through every action that cannot be excluded at each reachable state. For the frozen DQN, interval bounds through the ReLU layers exclude actions where possible, and an SMT query over the exact weights~\citep{katz2017} establishes its first action over a whole box of initial observations. The checks concern an exact encoding of the model rather than the floating-point program, with arrivals bounded by the rate in every step, whereas Poisson counts are unbounded.
 
 \begin{table}[!tb]
 \centering\small
@@ -15,7 +17,7 @@ The preceding analysis concerns the cost of admissible actions; it does not esta
 Claim & Evidence & Assumptions & Where\\
 \midrule
 Densities stay in $[0,\rhoJ]$; queues stay nonnegative; mass is conserved; one step preserves order & Proof (\cref{lem:ctm}); SMT check, including order & CFL condition; exact rational encoding & \cref{app:formal}\\
-Free-flow mass moves one cell per step, so stop-line arrival times are exact & Proof (\cref{lem:transport}) & CFL number one; uncongested path & \cref{app:formal}\\
+Free-flow mass moves one cell per step, so free-flow stop-line arrival times are exact & Proof (\cref{lem:transport}) & CFL number one; uncongested path & \cref{app:formal}\\
 A first-action cost gap equals a difference in cumulative exits & Algebraic identity; replay check to $10^{-9}$ & Common initial state and arrivals & \cref{eq:departures}, \cref{app:physicalchain}\\
 No conflicting greens; legal green and clearance lengths (R1, R2) & Proof (\cref{prop:safety}); trace audit & Automaton semantics & \cref{app:formal}\\
 Green indication within 50\,s (R3) & Proof (\cref{prop:service}); automaton exploration & Window $\ge 2L+\gmax$ & \cref{app:formal}\\
@@ -26,7 +28,7 @@ Queues $\le45$ for 16\,s from two sets, under every legal controller & Interval 
 Switching threshold $\tau^\star$ & Derivation; tested against CTM & Batch arrival, complete service, two plans & \cref{sec:mechanism,sec:rq3}\\
 CTM first-action reference & Exhaustive schedule enumeration & Deterministic forecast, 40\,s horizon & \cref{sec:planner}\\
 Closed-loop cost differences & Paired bootstrap estimate & 24 held-out streams & \cref{sec:rq4}\\
-Entry queues below 45 vehicles (R4) in episodes & Finite-trace monitor & Tested arrivals only & \cref{sec:verify}\\
+Entry queues at or below 45 vehicles (R4) in episodes & Finite-trace monitor & Tested arrivals only & \cref{sec:verify}\\
 \bottomrule
 \end{tabular}
 \end{table}
