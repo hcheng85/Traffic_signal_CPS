@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-09 — Scientific-writing revision of the final report
+
+- Editorial revision of `report/final_report.tex`, the shared corridor and four-approach sections, and the regenerated `report/csci513_sections/`. No new data, simulations, training or theory; no fork merged; author line and team contributions unchanged.
+- Structure:
+  - The narrative now runs from physical optimality to the learned controller to formal guarantees, then the extensions.
+  - The abstract is cut to 218 words.
+  - The introduction gains the literature transition and an explicit acknowledgment of Lämmer and Helbing (2008).
+  - §4.4 states the Eq. (13) specialization.
+  - The results are reorganized as three questions (`sec:verify` replaces `sec:rq1`).
+  - The extensions are retitled "Sequential service" and "Parallel service".
+  - The conclusion is rewritten as a synthesis.
+- Scientific wording corrections:
+  - Exhaustive automaton exploration, not SMT, confirms the 50 s bound.
+  - SMT establishes the DQN's first action only.
+  - Interval reachability gives the queue bounds, which hold for every legal controller.
+  - The congested violation (23 legal schedules; least B peak 45.199991) is stated as a feasibility limit for that case only.
+  - The 9,000 sampled runs are empirical.
+  - The R4 threshold is not road storage or collision safety.
+- Added `li2025adaptive` to `report/references.bib`.
+- Moved two secondary statistics to Appendix D and the closed-loop CTM controller settings to Appendix C. Trimmed appendix text that repeated the main text.
+- Added `report/make_csci513_sections.py`. It generates the template's section files from `final_report.tex`, with `--check` for drift. Both versions now write "Wei et al." and "Ault et al." and use `\path` in Appendix F.
+- Rewrote `report/PRESENTATION_OUTLINE.md` to follow the new order and corrected its SMT/50 s statement. Updated `report/RESULTS.md` and `HANDOFF.md`.
+- Verification:
+  - all 14 snapshot hashes match;
+  - the three review scripts reproduce every quoted number;
+  - the figure assertions pass, with byte-identical figures;
+  - 58 tests pass.
+- PDFs: 25 and 23 pages, clean logs, every page inspected.
+
 ## 2026-12-09 — Formal-verification results from a second fork
 
 - Cited `AbhinavSurendra/Traffic_signal_CPS` at `06ce6bb` (`formal-methods-verification`) in both report versions. Additions:

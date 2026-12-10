@@ -4,9 +4,47 @@
 
 **Final verified build (2026-12-09).** The checked-in PDF is built from the final source, which adds `82febe6`'s corrections to the NGSIM comparison, exactness claims, frozen-DQN corridor comparison and threshold substitution. The verification pass made only layout and figure-label fixes; it changed no scientific content or data. No simulations, evaluation rollouts or training were run.
 
+**Scientific-writing revision (2026-12-09, after `78cadd7`).** This is an editorial revision of both versions; it adds no new data, simulations, training or theory. Changes:
+- *Narrative.* The report now runs from physical optimality to the learned controller to formal guarantees, then the two extensions.
+- *Abstract.* Shortened from about 300 to 218 words.
+- *Introduction.* Keeps the opening example, then moves from queue-based and anticipatory control to spatial information. It notes that giving a network positions does not show that it uses them, then turns to our derivation and the learned controller. Lämmer and Helbing (2008) are acknowledged explicitly. Section 4.4 states that the threshold specializes their pairwise comparison of service sequences (their Eq. 13). Anticipation and clearance losses are no longer presented as new.
+- *Results.* Reorganized around three questions: §6.1 does the threshold predict the decision (`sec:rq3`); §6.2 does the learned controller recover it (`sec:rq4`, now including Table 2); §6.3 which guarantees depend on the learned controller (new label `sec:verify`, replacing `sec:rq1`).
+- *Formal verification.* §4.5 now opens with a transition: optimality and performance do not establish constraint satisfaction. It explains that order preservation makes reachable bounds tractable, and that a state-dependent controller requires every action that cannot be excluded.
+- *Extensions.* Retitled "Sequential service" and "Parallel service". Continuous prose, with every number unchanged.
+- *Conclusion.* Rewritten as a synthesis; ramp metering appears only as one future-work sentence.
+- *Appendices.* Text that now repeats the main text was trimmed. The secondary statistics (visited-state 8/9 and checkpoint switch rates) moved to Appendix D, and the closed-loop CTM controller details to Appendix C.
+- *Unchanged.* Team contributions and author line.
+
+Wording corrections in this revision:
+- *SMT* covers the CTM invariants, conservation and order preservation.
+- *Exhaustive automaton exploration*, not SMT, confirms the 50 s bound. The old abstract and slide 3 said a solver confirmed it.
+- *DQN first action.* SMT establishes it over each initial observation box only, not at later states.
+- *Queue bounds.* Interval reachability gives them, and they hold for every legal controller.
+- *Congested corner.* All 23 legal schedules in our simulator violate R4, with a least B peak of 45.199991. This is stated as a feasibility limit for that case only.
+- *Sampling.* The 9,000 sampled runs are labeled empirical evidence.
+- *R4 threshold.* Stated as a warning level on the virtual entry queue, not road storage or collision safety.
+
+Literature read as writing models and for positioning:
+- Lämmer & Helbing 2008, arXiv 0802.0403. Eqs. 11–16 were read from the PDF.
+- Coogan et al. 2016, arXiv 1408.1437.
+- Li & Savla 2025, arXiv 2503.10934, added to `references.bib` as `li2025adaptive`.
+- Ault et al. 2020, arXiv 1912.11023.
+
+Verification of this revision:
+- All 14 `outputs/final` hashes match.
+- `own_check.py`, `teammate_check.py` (fork at `fcbf4c4`) and `formal_extension_check.py` (fork at `06ce6bb`, Z3 4.16.0) reproduce every quoted number. The last writes a JSON byte-identical to the committed one.
+- `make_revision_figures.py` passes its assertions and leaves every figure byte-identical.
+- `pytest`: 58 passed.
+
+Page counts:
+- `final_report.pdf`: 25 pages (24 before). The main text ends on page 15, references fill pages 15–18, and appendices A–G fill pages 19–25.
+- `final_report_csci513.pdf`: 23 pages (22 before). The main text ends on page 13, references fill pages 14–16, and appendices fill pages 17–23.
+- Including the two extensions, the main text is about 600 words (12%) longer than before. The requested positioning, transitions and verification explanation outweigh the cuts, and the abstract is shorter.
+- Every page of both PDFs was rasterized and inspected. The logs have no overfull boxes, undefined references or BibTeX warnings.
+
 **Formal-verification addition (2026-12-09, after `c2daec6`).** The owner asked to include the formal-verification results from a second fork, `AbhinavSurendra/Traffic_signal_CPS`, branch `formal-methods-verification` at `06ce6bb`, branched from this repository's `ec0d0a3`. They are cited there, not copied. Both versions of the report now carry:
 - a *Solver checks* paragraph in §4.5 and three new or extended rows in Table 1;
-- a *Bounded proofs for the frozen controller* paragraph in §6.1;
+- a *Bounded proofs for the frozen controller* paragraph in §6.1 (now §6.3);
 - one sentence each in the abstract and contributions, and two in the conclusion (the second notes the fork's ramp-metering coupling and why it measures only street-side costs);
 - four paragraphs and the new Table 3 at the end of Appendix A;
 - the solver commit in Appendix G.
@@ -17,10 +55,10 @@ Authorship is unchanged at the owner's request; the owner will edit the author l
 
 The isolated evidence is archived on `class-project` at `14373cb`. The corridor results are archived through `2a454fe` on the research branch. The four-approach and NGSIM results are on the teammate's branch `feature/four-approach-ngsim-extension` of `sauravcodes-dotcom/Traffic_signal_CPS` at `fcbf4c4`. The solver checks are on `formal-methods-verification` of `AbhinavSurendra/Traffic_signal_CPS` at `06ce6bb`. Both are cited there, not copied into this repository.
 
-The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. With the formal-verification addition, the final PDF has 24 pages (22 before it):
-- the main text and conclusion end on page 14;
-- references fill pages 14–17;
-- appendices A–G fill pages 18–24.
+The first revision started at `a6cc9fb`. The rubric revision of 9 December 2026 starts at `e0b39b0` and follows [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md). Both read and reaggregate existing data only. After the scientific-writing revision the final PDF has 25 pages:
+- the main text and conclusion end on page 15;
+- references fill pages 15–18;
+- appendices A–G fill pages 19–25.
 
 The corridor and four-approach sections each take under one page of text plus Figure 7.
 
@@ -31,22 +69,20 @@ The corridor and four-approach sections each take under one page of text plus Fi
 **What differs from `final_report.tex`:**
 - The template's section titles "Background / Preliminaries and Related Work" and "Methods / Algorithms".
 - The template's run-in labels on existing paragraphs: Motivation, Technical background, Prior approaches, System architecture, Novelty, Software framework, Integration details and Summary.
-- Two citations: `plain` cannot print author names through `\citet`, so they read "Wei et al.~[n]" and "Ault et al.~[n]".
-- Three Appendix F paths set with `\path` so they can break.
 - Reference style: `plain` sorts references alphabetically and does not print DOIs, except the NGSIM DOI, which is in its note.
 
-**What is the same:** every other sentence, number, figure, table and equation. Figure, table, equation, section and appendix numbers are unchanged, so the presentation outline applies to both versions.
+**What is the same:** every other sentence, number, figure, table and equation. Since the writing revision, both versions write "Wei et al.~[n]" and "Ault et al.~[n]" (instead of `\citet`, which `plain` cannot print) and set the Appendix F paths with `\path`. Figure, table, equation, section and appendix numbers are unchanged, so the presentation outline applies to both versions.
 
 **Layout:**
 - `formal_reasoning.tex` is placed in Methods as §4.5. The template's guidance asks for formal reasoning throughout the report, not only at the end.
 - The template's `\usepackage{amsmath,amssymb}` does not compile after `newtxmath` (`\Bbbk` already defined). `amssymb` is omitted because `newtxmath` already provides its symbols, and `amsthm` is loaded before `newtxmath`.
 
-**Shared files:** figures, `references.bib` and the corridor and four-approach sections are used by both versions. All other section text is a copy, so an edit to it must be made in both versions.
+**Shared files:** figures, `references.bib` and the corridor and four-approach sections are used by both versions. The files in `csci513_sections/` are generated from `final_report.tex` by `make_csci513_sections.py`. That script applies only the template headings, the run-in labels and the abstract wrapper listed above. Edit `final_report.tex`, then run `python report/make_csci513_sections.py`; `--check` reports any file that differs.
 
-**Build:** from `report/`, run `latexmk -pdf -outdir=build final_report_csci513.tex`. It produces 22 pages (20 before the formal-verification addition):
+**Build:** from `report/`, run `latexmk -pdf -outdir=build final_report_csci513.tex`. It produces 23 pages:
 - the main text ends on page 13;
-- references fill pages 13–15;
-- appendices A–G fill pages 16–22.
+- references fill pages 14–16;
+- appendices A–G fill pages 17–23.
 
 All pages were inspected; the LaTeX and BibTeX logs have no warnings or overfull boxes.
 
@@ -74,11 +110,11 @@ The rubric revision maps the template's named items as follows:
 | Figure 5 and controller agreement | `landscape.csv` and `policy_actions.csv` in the same folder. Reproduce signed gaps on the sampled grid and the slice at four vehicles waiting. The color scale is shared and cells are displayed without interpolation. Rechecked 47/49 theory, 49/49 arrival-curve Bellman and ADB, 25/49 DQN, 46–49/49 full-input and 30–33/49 stopped-view students. The fresh visited set has 31/32 candidate agreement and 8/9 after stratification. These sets are diagnostic, with their own denominators. |
 | Figure 6, frozen values and continuation | `value_gaps.csv`, `paired_returns.csv` and `deterministic_continuation.csv` in the same folder. The figure uses the saved wave state `wave_5102_53`, finite discounted horizons of 40 and 180 s, and matched futures. The deterministic branch comparison holds the arrival forecast fixed. The network gap conversion changes units and sign, not the training objective. |
 | Figure 7 and concise corridor extension | `outputs/investigation/research_physics_credit/diagnostics/{states,continuations,traces,heldout,factorial_contrasts,mechanism_pairs}.csv` and `outputs/investigation/research_partial_service/theory/release_cases.csv`. Matched timing anchors give +21.36/−4.00 veh-s; the separate closing example gives the 0/3/4 s traces and associated costs. The same current-window mass exits in both keep histories. The 72-state validation concerns dry fixed-J2 free-flow cases. The derived-input gain is the mean contrast over the two rewards, not a pure representation change on identical observations. |
-| Base rates and checkpoint spread (§6.3) | `landscape.csv` and `policy_actions.csv`. The DQN switches in 3/49 independent states and matches 1/23 CTM switches. Never switching agrees in 26/49 states, and in 30/32 visited states. The rate-masked checkpoints `rate_free_513–515` agree in 24/24/37 states with switch rates 0.08/0.59/0.86. Their closed-loop means (4,742/4,448/4,674 veh-s) are below pressure (4,939) in `seed_study/episodes.csv`. |
-| Two-plan misses and panel scope (§6.2) | `landscape.csv`: the misses are $n_B=3$, $\tau=5$ ($\tau^\star=5.057$; theory +0.29, CTM −1.0) and $n_B=8$, $\tau=2$ ($\tau^\star=2.000$, a tie resolved as keep; CTM −2.0). The archived panel has age 8, A masses 1 and 3, and B masses 2, 4 and 8, with 42/42 theory agreement. |
-| Table 1 (what each claim rests on) | Appendix A propositions and lemmas; Equation (4) replay check in `final_diagnostics/inlet_audit.csv`; the remaining rows cite the sections listed. |
+| Base rates and checkpoint spread (§6.2, Appendix D) | `landscape.csv` and `policy_actions.csv`. The DQN switches in 3/49 independent states and matches 1/23 CTM switches. Never switching agrees in 26/49 states, and in 30/32 visited states. The rate-masked checkpoints `rate_free_513–515` agree in 24/24/37 states with switch rates 0.08/0.59/0.86. Their closed-loop means (4,742/4,448/4,674 veh-s) are below pressure (4,939) in `seed_study/episodes.csv`. |
+| Two-plan misses and panel scope (§6.1) | `landscape.csv`: the misses are $n_B=3$, $\tau=5$ ($\tau^\star=5.057$; theory +0.29, CTM −1.0) and $n_B=8$, $\tau=2$ ($\tau^\star=2.000$, a tie resolved as keep; CTM −2.0). The archived panel has age 8, A masses 1 and 3, and B masses 2, 4 and 8, with 42/42 theory agreement. |
+| Table 1 (mathematical and empirical basis of the principal results) | Appendix A propositions and lemmas; Equation (4) replay check in `final_diagnostics/inlet_audit.csv`; the remaining rows cite the sections listed. |
 | Corridor comparator (§6.4) | `research_physics_credit/diagnostics/heldout.csv`: derived/minus-B2 averages 11,022.75 veh-s, archived local/local 10,915.51 (+107), and ADB 10,557.43 (+465). Frozen isolated DQN 12,422.29 and fixed timing 11,659.06 on the same 36 streams. |
-| Solver checks (§4.5, §6.1, Table 1 rows, Appendix A, Table 3) | Fork branch `formal-methods-verification` at `06ce6bb`:<br>• `outputs/investigation/formal_verification/results.json` and `smt/*.smt2`: CTM invariant, mass and order queries unsat; the automaton has 90 states and 154 edges with a longest non-service run of 50; first action keep proved (unsat) on all three sets; queue specification proved with margins 44 and 1/2, refuted on the congested set with corner queues 45.191666 and 45.2.<br>• `outputs/certification/fixed_time_certificate.csv`: largest certified demand 0.415/0.395/0.375 (300 s) and 0.250/0.240/0.230 veh/s (1,800 s) at ±0/5/10%.<br>• `outputs/investigation/ramp_corridor/{benchmark,means}.csv` for the conclusion's ramp sentence: the ramp fills at 256 s, J2 blocks at 256 s and J1 at 311 s.<br>• Our replay: `review_checks/formal_extension_check.py`, output `review_checks/formal_extension_check.json`. It also enumerates the 23 legal schedules from the congested corner (smallest peaks 45.191666 on A and 45.199991 on B). |
+| Solver checks (§4.5, §6.3, Table 1 rows, Appendix A, Table 3) | Fork branch `formal-methods-verification` at `06ce6bb`:<br>• `outputs/investigation/formal_verification/results.json` and `smt/*.smt2`: CTM invariant, mass and order queries unsat; the automaton has 90 states and 154 edges with a longest non-service run of 50; first action keep proved (unsat) on all three sets; queue specification proved with margins 44 and 1/2, refuted on the congested set with corner queues 45.191666 and 45.2.<br>• `outputs/certification/fixed_time_certificate.csv`: largest certified demand 0.415/0.395/0.375 (300 s) and 0.250/0.240/0.230 veh/s (1,800 s) at ±0/5/10%.<br>• `outputs/investigation/ramp_corridor/{benchmark,means}.csv` for the conclusion's ramp sentence: the ramp fills at 256 s, J2 blocks at 256 s and J1 at 311 s.<br>• Our replay: `review_checks/formal_extension_check.py`, output `review_checks/formal_extension_check.json`. It also enumerates the 23 legal schedules from the congested corner (smallest peaks 45.191666 on A and 45.199991 on B). |
 | §6.5 and Appendix F (four approaches, NGSIM) | Teammate branch at `fcbf4c4`, all under `outputs/extension/`:<br>• `four_approach/equivalence.csv`: 6/6 deterministic ratios equal 2 with identical traces; Poisson means 2.087 (fixed) and 2.229 (pressure).<br>• `four_approach/episode_metrics.csv` and `summary.csv`: Table 4 (Table 3 before the formal-verification addition), paired differences and win counts, 252 safe episodes, overload violations 75% per policy.<br>• `four_approach_arrival/cases.csv` and `summary.json`: 52/52 actions, 3 near ties, MAE 0.138, maximum 4.00, the +0.64/−7.28 reduced counterexample.<br>• `four_approach_ngsim/summary.csv`: fixed time 13,035.83 vs pressure 13,427.60/13,429.39 veh-s; N/S mean maximum entry queues 2.67/2.18.<br>• `ngsim_lankershim_int2/metadata.json`: crossings 731/609/29/57, 2,060 s window, lanes 3/3/1/2, S detector at 75 m, E/W from discharge.<br>• Observed queues (25/30) and the critical flow ratio of about 0.25: the branch's `data/README.md` §5, not recomputed because the raw data are outside Git.<br>• Source citation: DOI 10.21949/1504477, CC BY-SA 3.0. |
 | Appendices | Original seed evidence is in `outputs/investigation/seed_study/`, count-only studies in `bellman/`, spatial and regime studies in `spatial_value/`, `arrival_rule/` and `regime/`, and boundary checks in `section9_evidence/`. The inlet section uses `final_diagnostics/{inlet_audit,inlet_trajectories}.csv`. Figures 8 and 9 are the archived appendix figures. Figure 10 (`revision_inlet.pdf`) redraws the archived `inlet_departures.pdf` from `inlet_trajectories.csv` with an unclipped axis label. The script asserts that each trace sums to its `inlet_audit.csv` CTM gap. |
 

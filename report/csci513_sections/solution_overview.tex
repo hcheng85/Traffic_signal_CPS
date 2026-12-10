@@ -9,9 +9,7 @@
 \label{fig:setup}
 \end{figure}
 
-\Cref{fig:setup} shows the reference intersection.
-
-\paragraph{Assumptions and constraints.} Each approach is a single 150\,m lane with through traffic only. There are no turning movements, pedestrians or downstream blockages in this isolated configuration. Traffic follows the deterministic triangular flux law, and external arrivals are Poisson draws at a known mean rate. Vehicles that cannot enter wait in an entry queue and count toward the objective. Yellow is modeled as zero discharge, a simplification rather than an engineering standard. The full controller observes both density fields, entry queues, current mean arrival rates and the signal mode and clock. The next stochastic arrival draw is unavailable at the decision time. Decisions occur once per second, and the reference planners evaluate finite horizons under a deterministic arrival forecast.
+\paragraph{Assumptions and constraints.} Each approach is a single 150\,m lane of through traffic (\cref{fig:setup}), without turning movements, pedestrians or downstream blockage. Traffic follows the deterministic triangular flux law, external arrivals are Poisson draws at a known mean rate, and vehicles that cannot enter the road wait in an entry queue and count toward the objective. Yellow is modeled as zero discharge, a modeling simplification rather than an engineering standard. Decisions occur once per second without knowledge of the next stochastic arrival draw, and the reference planners evaluate finite horizons under a deterministic arrival forecast.
 
 \begin{figure}[!htbp]
 \centering
@@ -35,4 +33,4 @@
 \label{fig:architecture}
 \end{figure}
 
-\paragraph{System architecture.} The traffic state evolves continuously in the model and is updated on a grid. The controller changes a discrete signal mode, which controls the outlet flux (\cref{fig:architecture}). This coupling makes the model a hybrid cyber-physical system. We evaluate every policy through the same timed signal and traffic update.
+\paragraph{System architecture.} The traffic state evolves continuously in the model and is advanced on a spatial grid, while the controller changes a discrete signal mode that sets the outlet flux (\cref{fig:architecture}). This coupling of continuous transport and discrete switching makes the plant a hybrid cyber-physical system. Every policy acts through the same timed signal and traffic update, and independent monitors read the resulting histories.

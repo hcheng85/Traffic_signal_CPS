@@ -5,49 +5,49 @@
 \subsection{Conservative road update and the cost of waiting}
 \label{sec:ctm}
 
-Use a step $\Delta t=1$\,s, cell length $\Delta x=15$\,m, free-flow speed $\vf=15$\,m/s, backward wave speed $w=5$\,m/s and jam density $\rhoJ=0.15$ vehicles/m. The capacity $f_{\max}=0.5625$ vehicles/s occurs at $\rhoc=0.0375$ vehicles/m. A cell's sending function $S(\rho)=\min\{\vf\rho,f_{\max}\}$ limits how much can leave. Its receiving function $R(\rho)=\min\{f_{\max},w(\rhoJ-\rho)\}$ limits how much it can accept. Between cells the smaller of these limits sets the flux. Suppressing the approach index, the update is
+Each approach is divided into ten cells of length $\Delta x=15$\,m and advanced with a time step $\Delta t=1$\,s. With $\vf=15$\,m/s, $w=5$\,m/s and $\rhoJ=0.15$ vehicles/m, the capacity $f_{\max}=0.5625$ vehicles/s is reached at the critical density $\rhoc=0.0375$ vehicles/m. The flux between neighboring cells is limited by what the upstream cell can send, $S(\rho)=\min\{\vf\rho,f_{\max}\}$, and by what the downstream cell can receive, $R(\rho)=\min\{f_{\max},w(\rhoJ-\rho)\}$:
 \begin{equation}
  \rho_i^{k+1}=\rho_i^k+\frac{\Delta t}{\Delta x}\big(F_{i-1/2}^k-F_{i+1/2}^k\big),
  \qquad F_{i+1/2}^k=\min\{S(\rho_i^k),R(\rho_{i+1}^k)\}.
 \label{eq:ctm}
 \end{equation}
-At the entrance, if $q^k$ vehicles are waiting and $\alpha^k$ arrive, the admitted rate is $\min\{(q^k+\alpha^k)/\Delta t,R(\rho_0^k)\}$. The remainder waits outside. At the outlet, green admits $\min\{S(\rho_{n-1}^k),\mu\}$ with $\mu=0.56$ vehicles/s. All other phases give zero discharge.
+At the entrance, $q^k$ waiting vehicles and $\alpha^k$ new arrivals are admitted at the rate $\min\{(q^k+\alpha^k)/\Delta t,R(\rho_0^k)\}$, and the remainder waits outside the road. At the outlet, green discharges $\min\{S(\rho_{n-1}^k),\mu\}$ with saturation rate $\mu=0.56$ vehicles/s; every other signal mode discharges nothing.
 
-We charge the pre-step occupancy $N_k$ on both roads and in their entry queues. One vehicle present for one second adds one vehicle-second:
+The objective charges the occupancy $N_k$ of both roads and both entry queues at the start of each step, so that one vehicle present for one second contributes one vehicle-second:
 \begin{equation}
 N_k=\sum_{a\in\{A,B\}}\left(q_a^k+\sum_i\rho_{a,i}^k\Delta x\right),
 \qquad J=\Delta t\sum_{k=0}^{K-1}N_k .
 \label{eq:cost}
 \end{equation}
-This cost includes travel as well as waiting. Summing the updates cancels all interior and entrance transfers because the queues are counted. With common initial mass and arrivals, the exact discrete identity is
+Because $N_k$ includes travel, $J$ measures time spent in the modeled system rather than delay alone. Summing the update over cells cancels every interior and entrance transfer, since queued vehicles are counted, so occupancy changes only through arrivals and exits. For two schedules started from the same state under the same arrivals,
 \begin{equation}
  J_{\mathrm{switch}}-J_{\mathrm{keep}}
    =\Delta t\sum_{k=0}^{K-1}\big(D^k_{\mathrm{keep}}-D^k_{\mathrm{switch}}\big),
 \label{eq:departures}
 \end{equation}
-where $D^k$ counts exits completed before step $k$. An earlier exit reduces occupancy during more of the remaining horizon. The flow bounds and conservation proof are in \cref{app:formal}.
+where $D^k$ counts the exits completed before step $k$. An earlier exit lowers occupancy for the rest of the horizon, so every argument below concerns the timing of discharge opportunities. The flux bounds and the conservation proof are given in \cref{app:formal}.
 
 \subsection{Signal timing and guarantees}
 \label{sec:automaton}
 
-A green must last at least 8\,s and at most 40\,s. Between those limits the controller can keep or switch. At the maximum, the signal must switch. After a switch it applies 3\,s of yellow and 2\,s of all-red before the other green. During these five seconds the controller cannot change the sequence. This is modeled clearance with zero discharge.
+The signal is a timed automaton with a single active mode. A green lasts at least $\gmin=8$\,s and at most $\gmax=40$\,s; between these limits the controller may keep or switch, and at the maximum the switch is forced. Each switch inserts 3\,s of yellow and 2\,s of all-red, a lost time of $L=5$\,s during which the sequence cannot be changed and, in the model, no vehicle discharges.
 
-The single active mode ensures mutual exclusion. At most one opposing green plus two clearances can intervene before the next green for an approach, giving a bound of $40+2(5)=50$\,s in the reference configuration. That bound guarantees an indication when the monitoring window fits in the trace. Actual departures still depend on which vehicles are available. The 45-vehicle entry-queue threshold is monitored empirically. Under sustained total mean demand above $\mu g_{\max}/(g_{\max}+L)$, even the largest possible long-run green fraction cannot serve all arrivals. The resulting overload bound is approximately 0.498 vehicles/s.
+These rules give guarantees for every controller. The single active mode excludes conflicting greens. Because at most one opposing green and two clearances separate consecutive greens for the same approach, every approach receives a green indication within $\gmax+2L=50$\,s, although actual departures depend on which vehicles are available. Because every green is followed by $L$ seconds without discharge, no controller can serve a sustained total mean demand above $\mu\gmax/(\gmax+L)\approx0.498$ vehicles/s. R4 is therefore not a controller-independent property; \cref{sec:formal,sec:verify} examine it separately.
 
 \subsection{Learned actions and an independent reference}
 \label{sec:planner}
 
-A deep Q-network (DQN) takes the observation and outputs a score for each action. Each score estimates future discounted reward if that action is taken now and the agent acts thereafter. Reward at step $k$ is $-N_k\Delta t/50$, so the network prefers higher scores. There is no direct switching penalty. Clearance matters because reduced discharge leaves vehicles in the system. The original Double DQN uses two hidden layers of 64 units, 31 inputs and a discount of $\gamma=0.995$. Illegal actions are excluded when choosing an action and when updating the network from experience. Training explores legal actions and updates the scores from recorded transitions. Evaluation freezes the weights. The training and timeout conventions are in \cref{app:protocol}.
+We employ a Double DQN~\citep{mnih2015,vanhasselt2016} that maps the 31-component observation to an estimate of the discounted return of each admissible action. The reward at step $k$ is $-N_k\Delta t/50$, so maximizing the return minimizes the time vehicles spend in the system. Although no explicit switching penalty is imposed, the cost of changing phases arises from the traffic dynamics: during clearance, discharge is suspended while vehicles continue to arrive. The network has two hidden layers of 64 units and a discount factor $\gamma=0.995$. Illegal actions are masked when acting and in learning targets, and the weights are frozen for evaluation (\cref{app:protocol}).
 
-For the independent benchmark, imagine listing all legal schedules that start with keep and all that start with switch. Simulate each schedule from the same state under the same deterministic arrival forecast. The cheapest continuation in each list is its first-action cost:
+As an independent reference, we enumerate all admissible switching schedules that begin with keep and all that begin with switch, simulate each from the same state under the same deterministic arrival forecast, and take the cheapest continuation in each group as the cost of that first action:
 \begin{equation}
  Q_H^{\mathrm{cost}}(u)=\min_{\sigma:\sigma_0=u} J_H(\sigma),
  \qquad \Delta=Q_H^{\mathrm{cost}}(\textsf{switch})-Q_H^{\mathrm{cost}}(\textsf{keep}).
 \label{eq:planner}
 \end{equation}
-Negative $\Delta$ favors switching. A Bellman recursion makes the same comparison by charging the present occupancy, then choosing the best legal continuation from the next state. The matched-state CTM comparison uses a 40\,s horizon, one-second decisions and zero terminal cost. For stochastic closed-loop episodes the reference controller replans with a 60\,s horizon, a restricted two-second schedule grid and the current rate held constant. Its numerical optimum is conditional on the forecast, horizon and schedule family.
+A negative $\Delta$ favors switching; the equivalent Bellman recursion charges the present occupancy and then chooses the best legal continuation. The matched-state comparisons use a 40\,s horizon, one-second decisions and zero terminal cost; the closed-loop variant is described in \cref{app:protocol}.
 
-The count-only Bellman comparison packs equal road masses into queues ready at the stop line. The arrival-curve comparison instead predicts when the mass can reach each stop line and uses those arrivals in reduced point queues. Arrival-curve delay balance (ADB) evaluates legal first-switch times with an exhaustive-service continuation: after clearance, it favors holding until the current queue empties with opposite demand present and green is legal to end, or until the maximum forces a switch. It models free-flow motion by shifting mass by travel time and approximates congested mass as immediately available. The separate arrival-curve Bellman solver optimizes later switches in that reduced representation.
+Two reduced models identify the information the decision requires. The count-only model places all road mass in queues that are ready at the stop line. The arrival-curve models instead predict when the mass reaches each stop line and serve those arrivals from point queues, shifting free-flowing mass by its travel time and treating congested mass as immediately available. Arrival-curve delay balance (ADB) evaluates the legal first-switch times with an exhaustive-service continuation, holding each green until its queue empties, provided the other approach has demand and ending the green is legal, or until the maximum forces a switch; an arrival-curve Bellman solver instead optimizes later switches in the same representation.
 
 \subsection{A switching threshold from two service sequences}
 \label{sec:mechanism}
@@ -59,15 +59,17 @@ The count-only Bellman comparison packs equal road masses into queues ready at t
 \label{fig:timeline}
 \end{figure}
 
-Suppose A is green, switching is legal, and its empty stop line receives a batch of $n_A$ vehicles after $\tau$ seconds. B has $n_B$ vehicles ready. With no other arrivals, compare two completed, legal plans (\cref{fig:timeline}). Keep-first serves A as soon as it arrives, then clears and serves B. Switch-first clears immediately, gives B a green of $g_B=\max\{g_{\min},n_B/\mu\}$, then clears again and serves A.
+Consider the configuration of the opening example (\cref{fig:timeline}). Approach A is green, switching is legal, and its empty stop line will receive a batch of $n_A$ vehicles after a delay $\tau$; approach B has $n_B$ vehicles ready, and nothing else arrives. Keep-first serves the A batch on arrival, then clears and serves B. Switch-first clears immediately, gives B a green $g_B=\max\{\gmin,n_B/\mu\}$, clears again and returns to A. This specializes the pairwise comparison of Lämmer and Helbing~\citep[Eq.~(13)]{lammer2008}, which weighs finishing the current service against switching at once at the cost of an additional setup; here the setup is the clearance interval $L$, and the minimum green enters explicitly.
 
-Assume $\tau\le 2L+g_B$, so the returning green reaches a waiting A batch. Relative to switch-first, keep-first postpones every B departure by $\tau+n_A/\mu$. Relative to keep-first, switch-first postpones every A departure by $2L+g_B-\tau$. Subtract the saved B waiting from the added A waiting:
+Assume $\tau\le 2L+g_B$, so that the A batch is waiting when switch-first returns to A. Relative to switch-first, keep-first delays every B departure by the time needed to receive and serve the batch, $\tau+n_A/\mu$. Relative to keep-first, switch-first delays every A departure by the two clearances and the B green, less the travel time that elapses in any case, $2L+g_B-\tau$. The difference in total waiting is
 \begin{align}
 \Delta_{\mathrm{two\ plans}}
  &= n_A(2L+g_B-\tau)-n_B(\tau+n_A/\mu),\\
-\tau^\star &= \frac{n_A[2L+(g_{\min}-n_B/\mu)^+]}{n_A+n_B}.
+\tau^\star &= \frac{n_A[2L+(g_{\min}-n_B/\mu)^+]}{n_A+n_B},
 \label{eq:taustar}
 \end{align}
-Here $(x)^+=\max(0,x)$. The switch-first plan is cheaper when $\tau>\tau^\star$. A longer approach time or a larger opposing queue favors switching, whereas longer clearance favors keeping. For the opening example, $\tau^\star=(2/6)[10+(8-4/0.56)^+]=3.62$\,s, between the two sampled arrival times. The continuous comparison assumes a batch, complete service, legal green durations, and the two stated continuations. The CTM test instead distributes the moving traffic over cells and can optimize later switches.
+where $(x)^+=\max(0,x)$ and switching first is cheaper when $\tau>\tau^\star$.
+
+The bracket collects the time in the switch-first sequence that serves neither queue, namely the two clearances and any part of B's minimum green that its queue cannot use, and the prefactor $n_A/(n_A+n_B)$ is the share of vehicles that bear this delay; a more distant platoon, a larger opposing queue or a shorter clearance therefore favors switching. For the opening example, $\tau^\star=(2/6)[10+(8-4/0.56)^+]=3.62$\,s, between the arrival times of 2 and 4\,s at which the numerical decision reverses. The derivation assumes a batch arrival, complete service and only the two stated sequences. The CTM planner instead spreads moving traffic over cells, discharges at a finite rate and optimizes later switches, and \cref{sec:rq3} tests whether the threshold survives these differences.
 
 \input{csci513_sections/formal_reasoning}
